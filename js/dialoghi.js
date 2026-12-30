@@ -61,6 +61,9 @@ const Dialoghi = {
   },
 
   async renderizarSeletor() {
+    if (typeof AudioUI !== 'undefined' && AudioUI.DialoguePlayer) {
+      AudioUI.DialoguePlayer.unmount();
+    }
     await this.carregar();
     const c = document.getElementById('dialoghi-container');
     if (!c) return;
@@ -389,20 +392,24 @@ const Dialoghi = {
       `;
     }
     
-    html += `<div class="dialogo-conversa">`;
-    
+    let leituraTurns = null;
     if (this.modo === 'leitura') {
-      for (const t of d.turni) {
+      leituraTurns = d.turni.map(t => t.frase || (t.alternativas ? t.alternativas[t.resposta_correta || 0] : ''));
+      if (typeof AudioUI !== 'undefined' && AudioUI.DialoguePlayer) {
+        html += AudioUI.DialoguePlayer.renderBarHTML(leituraTurns.length);
+      }
+      html += `<div class="dialogo-conversa">`;
+      for (let ti = 0; ti < d.turni.length; ti++) {
+        const t = d.turni[ti];
         const isUtente = t.personaggio && (t.personaggio.trim().toLowerCase() === 'tu' || t.personaggio.trim().toLowerCase() === 'you');
         const cssClass = isUtente ? 'utente' : 'personaggio';
-        // Fallback: se frase estiver vazia mas há alternativas, usa a resposta correta
-        const fraseExibir = t.frase || (t.alternativas ? t.alternativas[t.resposta_correta || 0] : '');
+        const fraseExibir = leituraTurns[ti] || '';
         const traducaoExibir = t.traducao || '';
         html += `
-          <div class="dialogo-turno ${cssClass}">
+          <div class="dialogo-turno ${cssClass}" data-turn-index="${ti}" onclick="if(typeof AudioUI!=='undefined'&&AudioUI.DialoguePlayer)AudioUI.DialoguePlayer.playTurn(${ti})" style="cursor:pointer">
             <div class="dialogo-bubble">
               <div class="dialogo-nome">${t.personaggio}</div>
-              <div>${fraseExibir} <button class="dialogo-audio-btn" onclick="App.pronunciar('${fraseExibir.replace(/'/g, "\\'")}')">🔊</button></div>
+              <div>${fraseExibir} <button class="dialogo-audio-btn" onclick="event.stopPropagation();App.pronunciar('${fraseExibir.replace(/'/g, "\\'")}')">🔊</button></div>
               ${traducaoExibir ? `<div class="dialogo-traducao">${traducaoExibir}</div>` : ''}
             </div>
           </div>
@@ -414,6 +421,10 @@ const Dialoghi = {
         </div>
       `;
     } else {
+      if (typeof AudioUI !== 'undefined' && AudioUI.DialoguePlayer) {
+        AudioUI.DialoguePlayer.unmount();
+      }
+      html += `<div class="dialogo-conversa">`;
       // Modo prática In-Place: renderiza a fala de contexto imediatamente anterior (se houver) + o turno ativo
       const idxInicio = Math.max(0, this.turnoAtual - 1);
       for (let i = idxInicio; i <= this.turnoAtual; i++) {
@@ -469,6 +480,9 @@ const Dialoghi = {
     
     html += '</div>';
     c.innerHTML = html;
+    if (leituraTurns && typeof AudioUI !== 'undefined' && AudioUI.DialoguePlayer) {
+      AudioUI.DialoguePlayer.mount(leituraTurns);
+    }
   },
   
   avancarTurno() {

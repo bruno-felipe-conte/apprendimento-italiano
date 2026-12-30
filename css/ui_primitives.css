@@ -1,0 +1,108 @@
+/* =============================================================================
+   CSS/UI_PRIMITIVES.CSS — Primitivas UI & Motion Easings (it-v2-e4)
+   Harmonizado com Apple Liquid Glass (#9B2335 / #D4A843)
+   ============================================================================= */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Circular Progress */
+.ui-cp {
+  --cp-size: 48px;
+  --cp-color: var(--accent, #9B2335);
+  --cp-track: rgba(46, 27, 14, 0.14);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cp-size);
+  height: var(--cp-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+body.dark-mode .ui-cp { --cp-track: rgba(255, 255, 255, 0.18); }
+.ui-cp-green { --cp-color: #2E7D32; }
+.ui-cp-yellow { --cp-color: #B45309; }
+.ui-cp-red { --cp-color: #C0392B; }
+.ui-cp-rosso { --cp-color: #9B2335; }
+body.dark-mode .ui-cp-green { --cp-color: #4ADE80; }
+body.dark-mode .ui-cp-yellow { --cp-color: #FBBF24; }
+body.dark-mode .ui-cp-red { --cp-color: #F87171; }
+body.dark-mode .ui-cp-rosso { --cp-color: #F4C3C9; }
+.ui-cp-svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.ui-cp-track { fill: none; stroke: var(--cp-track); }
+.ui-cp-bar { fill: none; stroke: var(--cp-color); stroke-linecap: round; transition: stroke-dashoffset 0.55s var(--ease-out-expo); }
+.ui-cp-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.ui-cp-label { font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(0.62rem, calc(var(--cp-size) * 0.24), 1.4rem); }
+.ui-cp-sublabel { font-size: clamp(0.55rem, calc(var(--cp-size) * 0.13), 0.72rem); opacity: 0.8; }
+
+/* Annotation Text / Correction Diff */
+.ui-annot {
+  position: relative;
+  display: inline-block;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  padding: 0 0.14em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.ui-annot-accent { color: var(--accent, #9B2335); }
+.ui-annot-success { color: #1E7E44; }
+.ui-annot-danger { color: #C0392B; }
+.ui-annot-gold { color: #9A6B16; }
+body.dark-mode .ui-annot-success { color: #6EE7B7; }
+body.dark-mode .ui-annot-danger { color: #FCA5A5; }
+body.dark-mode .ui-annot-gold { color: #FCD34D; }
+
+.ui-annot-svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ui-annot-underline .ui-annot-svg { bottom: -0.14em; height: 0.4em; }
+.ui-annot-strike .ui-annot-svg,
+.ui-annot-circle .ui-annot-svg,
+.ui-annot-box .ui-annot-svg { top: 0; height: 100%; }
+
+.ui-annot-diff {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+}
+.ui-annot-arrow { opacity: 0.75; }
+
+/* Toggle Tooltip */
+.ui-toggle-tooltip {
+  position: fixed;
+  z-index: 3500;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.94));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border, rgba(155, 35, 53, 0.25));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  color: var(--label-primary, #2C2418);
+  font-size: 0.84rem;
+}
+body.dark-mode .ui-toggle-tooltip {
+  background: rgba(34, 29, 26, 0.95);
+  color: #FAF3E8;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.ui-tt-audio {
+  border: none;
+  background: rgba(155, 35, 53, 0.12);
+  border-radius: 999px;
+  padding: 0.18rem 0.45rem;
+  cursor: pointer;
+}

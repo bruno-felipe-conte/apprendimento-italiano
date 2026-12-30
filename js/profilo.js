@@ -105,6 +105,9 @@ const Profilo = {
             <select id="select-voz-italiana" aria-label="Voz Italiana (Sintetizador)" onchange="Profilo.salvarVozItaliana(this.value)" style="width: 100%; padding: 0.55rem 0.8rem; border-radius: 8px; border: 1.5px solid #dcd3c5; font-family: inherit; font-size: 0.9rem; background: var(--cor-pergamena, #fbf7ee); color: var(--cor-inchiostro);">
               ${Profilo.renderizarOpcoesVozes ? Profilo.renderizarOpcoesVozes() : '<option value="">Padrão do Sistema</option>'}
             </select>
+            <button type="button" class="btn-secondario" onclick="if(typeof AudioUI!=='undefined'&&AudioUI.VoiceSelector)AudioUI.VoiceSelector.open()" style="margin-top:0.45rem;width:100%;font-size:0.82rem">
+              🎛️ Explorar e Testar Vozes (IT / Neural)
+            </button>
             <div style="font-size: 0.75rem; color: #7f6e5d; margin-top: 0.3rem;">
               ✨ Vozes <em>Natural/Online/Neural</em> proporcionam pronúncia autêntica humana.
             </div>

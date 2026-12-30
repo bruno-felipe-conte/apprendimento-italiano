@@ -264,7 +264,10 @@ const Quiz = {
         if (check.diagnostic) {
           diagHtml = `<div class="quiz-diag-detalhe">${check.diagnostic}</div>`;
         }
-        feedback.innerHTML = `<span class="erro-icon">❌</span> Errado. Resposta correta: <strong>${esperado}</strong>.${diagHtml}`;
+        const diffHtml = (typeof UIPrimitives !== 'undefined' && typeof UIPrimitives.renderCorrectionDiff === 'function')
+          ? UIPrimitives.renderCorrectionDiff(valorDigitado, esperado)
+          : '';
+        feedback.innerHTML = `<span class="erro-icon">❌</span> Errado. Resposta correta: <strong>${esperado}</strong>.${diffHtml ? `<div>${diffHtml}</div>` : ''}${diagHtml}`;
       }
     }
 

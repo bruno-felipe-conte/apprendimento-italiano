@@ -117,7 +117,7 @@ describe('it-v2-e2: EditorialCraft, Grammatica, Storie i+1, Imitazione IT, SRS A
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const fc = fs.readFileSync(path.join(ROOT, 'js/flashcards.js'), 'utf8');
-    expect(sw).toContain("const CACHE = 'italiano-v166';");
+    expect(sw).toMatch(/const CACHE = 'italiano-v\d+';/);
     expect(sw).toContain('./css/editorial_craft.css?v=166');
     expect(sw).toContain('./js/editorial_craft.js?v=166');
     expect(html).toContain('id="fc-adv-details"');

@@ -292,6 +292,14 @@ const AppNavigation = {
       }
     }
 
+    // 6b. Desmonta DialoguePlayer sincronizado ao sair de Dialoghi
+    if (novaSecao !== 'dialoghi') {
+      const aui = (typeof window !== 'undefined' && window.AudioUI) || (typeof AudioUI !== 'undefined' ? AudioUI : null);
+      if (aui && aui.DialoguePlayer && typeof aui.DialoguePlayer.unmount === 'function') {
+        try { aui.DialoguePlayer.unmount(); } catch (_) {}
+      }
+    }
+
     // 7. Interrompe timers do Modo Sobrevivência (Flashcards Alta Tensão)
     if (novaSecao !== 'flashcard') {
       const fc = (typeof window !== 'undefined' && window.Flashcards) ||

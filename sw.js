@@ -1,12 +1,12 @@
 // ============================================================
-// sw.js — Service Worker  |  Cache v167  |  Offline-first PWA
+// sw.js — Service Worker  |  Cache v168  |  Offline-first PWA
 // Estratégia:
 //   • Static assets  → cache-first  (JS, CSS, HTML, ícones)
 //   • /data/*.json   → network-first com fallback de cache
 //   • Google Fonts   → stale-while-revalidate (cache após 1ª carga)
 // ============================================================
 
-const CACHE = 'italiano-v167';
+const CACHE = 'italiano-v168';
  
 // Todos os arquivos necessários para rodar 100% offline
 const STATIC = [
@@ -25,6 +25,10 @@ const STATIC = [
   './css/content_importer.css?v=167',
   './css/byok_ai.css',
   './css/byok_ai.css?v=167',
+  './css/ui_primitives.css',
+  './css/ui_primitives.css?v=168',
+  './css/audio_ui.css',
+  './css/audio_ui.css?v=168',
   // Dicionários desacoplados i18n
   './data/locales/pt-BR.json',
   './data/locales/it-IT.json',
@@ -54,7 +58,7 @@ const STATIC = [
   './js/core/state.js',
   './js/core/state.js?v=93',
   './js/core/navigation.js',
-  './js/core/navigation.js?v=166',
+  './js/core/navigation.js?v=168',
   './js/core/xp.js',
   './js/core/xp.js?v=93',
   './js/core/stats.js',
@@ -75,7 +79,7 @@ const STATIC = [
   './js/core/backup_reminder.js?v=97',
   './js/core.js',
   './js/core.js?v=164',
-  './js/dialoghi.js?v=99',
+  './js/dialoghi.js?v=168',
   './js/canzoni.js?v=99',
   './js/imitazione.js?v=166',
   './js/ebbinghaus.js',
@@ -90,7 +94,7 @@ const STATIC = [
   './js/habit_engine.js?v=164',
   './js/editorial_craft.js',
   './js/editorial_craft.js?v=166',
-  './js/profilo.js?v=167',
+  './js/profilo.js?v=168',
   './js/sync_engine.js',
   './js/sync_engine.js?v=167',
   './js/content_importer.js',
@@ -98,12 +102,16 @@ const STATIC = [
   './js/byok_ai.js',
   './js/byok_ai.js?v=167',
   './js/progression.js?v=86',
-  './js/quiz.js?v=99',
+  './js/quiz.js?v=168',
   './js/quiz_data.js',
   './js/vocab.js?v=99',
   './js/i18n.js?v=99',
   './js/notificacoes.js',
   './js/notificacoes.js?v=166',
+  './js/ui_primitives.js',
+  './js/ui_primitives.js?v=168',
+  './js/audio_ui.js',
+  './js/audio_ui.js?v=168',
   './js/tour.js',
   './js/storie.js',
   './js/storie.js?v=167',

@@ -116,7 +116,7 @@ describe('it-v2-e3: SyncEngine (IA3), ContentImporter & ByokAI (8 Roleplays IT)'
   it('Paridade PWA italiano-v167 e CSP preservando WASM + 3 hosts BYOK/Gist sem wildcards', () => {
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    expect(sw).toContain("const CACHE = 'italiano-v167';");
+    expect(sw).toMatch(/const CACHE = 'italiano-v\d+';/);
     expect(sw).toContain('./js/sync_engine.js?v=167');
     expect(sw).toContain('./js/content_importer.js?v=167');
     expect(sw).toContain('./js/byok_ai.js?v=167');

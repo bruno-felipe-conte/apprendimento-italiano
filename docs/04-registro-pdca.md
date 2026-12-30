@@ -56,3 +56,20 @@
 | Service Worker & CSP | ✅ | `sw.js` `italiano-v167`, CSP preserva `'wasm-unsafe-eval'` e adiciona apenas `generativelanguage.googleapis.com`, `api.openai.com`, `api.github.com` |
 
 **Rollback:** `git revert --no-commit it-v2-e3-fechada~1..it-v2-e3-fechada` + bump de `CACHE` em `sw.js`.
+
+### Fechamento Etapa `it-v2-e4` (`/check` + `/act` → tag `it-v2-e4-fechada`)
+
+| Item | Status | Evidência |
+|---|---|---|
+| Sintaxe JS (`node --check js/**/*.js`) & Scan | ✅ | `ALL IT JS SYNTAX OK`, `SECURITY SCAN CLEAN` |
+| Suíte `npm test` (Vitest completa — 35 arquivos) | ✅ | `530/530` testes aprovados após relaxar regex de `CACHE` nas suítes `e2`/`e3` (`19/19` nas 4 ondas) |
+| TypeScript (`npm run typecheck`) | ✅ | `0` erros |
+| `npm run fsrs:validate` | ✅ | `3/3` aprovados (`0` falhas) |
+| QA ao vivo (`http://localhost:8097/?cb=168`, Desktop `1280×800` e Mobile `390×844`, claro e escuro) | ✅ | `#ui-voice-selector-modal` (`Piper Riccardo WASM`, filtros `Todas/IT/Neural/CH`, busca `"riccardo"`, fecha com `Escape`), `#dialoghi` (`200` diálogos, `#dial-audio-player` `1/6` → turno 2 `data-active="true"` + `aria-current="step"`, desmonta em `✍️` e volta limpo), `#quiz` Modo Sem Rede (`.ui-annot-diff` + `2` SVGs `.ui-annot-svg`), `0` console errors, `0` HTTP `>= 400`, `0` overflow horizontal |
+| Service Worker | ✅ | `sw.js` `italiano-v168` (preserva `it-voice-*` e `'wasm-unsafe-eval'`) |
+
+### Pré-Voo `/release` Local (`it-v2.0.0` — SEM `git push`)
+
+- **Tags locais:** `it-v2-e1-fechada` (`7d83d62`) · `it-v2-e2-fechada` (`99c9a10`) · `it-v2-e3-fechada` (`1b8251e`) · `it-v2-e4-fechada` · `it-v2.0.0`
+- **Publicação remota:** 🔒 **Pausada** (portão de segurança `/auto-process`: aguardando confirmação explícita do usuário para `git push` em `origin main` e `origin gh-pages`).
+- **Rollback:** `git revert --no-commit b2ec7e6..HEAD` + bump de `CACHE` em `sw.js`.
