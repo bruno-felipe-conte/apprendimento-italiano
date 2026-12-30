@@ -27,3 +27,19 @@
 4. **Contraste de `#espelho-home-banner` no modo escuro:** faltava regra `body.dark-mode .espelho-banner-card` em `css/italia.css`. Adicionado gradiente escuro translúcido com tipografia clara.
 
 **Rollback:** `git revert --no-commit it-v2-e1-fechada~1..it-v2-e1-fechada` + bump de `CACHE` em `sw.js`.
+
+### Fechamento Etapa `it-v2-e2` (`/check` + `/act` → tag `it-v2-e2-fechada`)
+
+| Item | Status | Evidência |
+|---|---|---|
+| Sintaxe JS (`node --check js/**/*.js`) & Scan | ✅ | `ALL IT JS SYNTAX OK`, `SECURITY SCAN CLEAN` |
+| Suíte `npm test` (Vitest) | ✅ | `33/33` arquivos, `523/523` testes aprovados (após expor `window.Notificacoes` — `it_v2_e2_active_editorial.test.js` `6/6`) |
+| TypeScript (`npm run typecheck`) | ✅ | `0` erros |
+| `npm run fsrs:validate` | ✅ | `3/3` aprovados (`0` falhas) |
+| QA ao vivo (`http://localhost:8094/?cb=166`, Desktop `1280×800` e Mobile `390×844`, claro e escuro) | ✅ | `#storie` (`38` cards com `🎯 Ideal i+1`, `⏱️ ~Xm`, `🔑 5 Chaves` → 5 palavras reais, leitor com `⛏️ Minar` e `🎯`), `#imitazione` (`← Anterior`/`Próxima →`, 4 microdrills italianos), `#grammatica` (`.nma-scrubber`, `Modo Foco`, `tableCount = 1`, `0` `|---|`), `#flashcard` (`#fc-adv-details` com 3 controles), `#profilo` (botão `.ics`), `0` console errors, `0` HTTP `>= 400`, `0` overflow horizontal |
+| Service Worker | ✅ | `sw.js` `italiano-v166` |
+
+**5 Porquês (1 falha no 1º `npm test` da Onda 2):**
+`js/notificacoes.js` declarava `const Notificacoes = {...}` sem anexar em `window`/`globalThis`/`module.exports`, causando `TypeError` no sandbox `vm`. Adicionadas exportações globais seguras; `6/6` aprovados em seguida.
+
+**Rollback:** `git revert --no-commit it-v2-e2-fechada~1..it-v2-e2-fechada` + bump de `CACHE` em `sw.js`.

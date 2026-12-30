@@ -23,6 +23,67 @@ const Imitazione = {
   _userAudioUrl: null,
   _userAudioPlayer: null,
 
+  // Microdrills Fonéticos para brasileiros aprendendo italiano (RF-10)
+  PHONETIC_DRILLS: [
+    {
+      id: 'doppie',
+      titulo: 'Consoantes Duplas (Doppie)',
+      dica: 'Segure a consoante dobrada por um instante a mais — ela muda o sentido da palavra!',
+      exemplos: [
+        { it: 'pala / palla', pt: 'pá / bola' },
+        { it: 'casa / cassa', pt: 'casa / caixa' },
+        { it: 'nono / nonno', pt: 'nono / avô' },
+        { it: 'caro / carro', pt: 'caro / carroça' }
+      ]
+    },
+    {
+      id: 'gl_gn',
+      titulo: 'Palatais GL e GN',
+      dica: 'GL soa próximo ao "lh" de "filho"; GN soa como "nh" de "banho".',
+      exemplos: [
+        { it: 'famiglia', pt: 'família' },
+        { it: 'figlio', pt: 'filho' },
+        { it: 'gnocchi', pt: 'nhoque' },
+        { it: 'bagno', pt: 'banheiro' }
+      ]
+    },
+    {
+      id: 'sc_c_g',
+      titulo: 'SC, CI/CE vs CHI/CHE',
+      dica: 'Antes de E/I, C/G/SC são suaves (tch/dj/x). Com H, ficam fortes (k/g/sk).',
+      exemplos: [
+        { it: 'pesce', pt: 'peixe (x)' },
+        { it: 'pesca', pt: 'pesca (sk)' },
+        { it: 'chiesa', pt: 'igreja (k)' },
+        { it: 'gelato', pt: 'sorvete (dj)' }
+      ]
+    },
+    {
+      id: 'r_vogais',
+      titulo: 'R Vibrante & Vogais',
+      dica: 'O R italiano vibra na ponta da língua (nunca na garganta) e as vogais finais são sempre claras.',
+      exemplos: [
+        { it: 'perché', pt: 'por quê / porque' },
+        { it: 'caffè', pt: 'café' },
+        { it: 'cuore', pt: 'coração' },
+        { it: 'amore', pt: 'amor' }
+      ]
+    }
+  ],
+  _mostrarDrills: false,
+
+  toggleDrills() {
+    this._mostrarDrills = !this._mostrarDrills;
+    this._renderizarFiltros();
+  },
+
+  retroceder() {
+    if (this.itemAtual > 0) {
+      this.itemAtual--;
+      this.mostrarDesafio();
+    }
+  },
+
   async carregar() {
     if (!this.dados) {
       try {
@@ -137,10 +198,16 @@ const Imitazione = {
             <span class="dojo-filtro-chip">🏷️ ${nivelNome} · ${origemNome}</span>
             <span class="dojo-filtro-count">${this.itemAtual + 1} de ${totalLista}</span>
           </div>
-          <button type="button" class="btn-dojo-toggle-filtro" aria-label="Abrir filtros de nível e origem">
-            Filtros ▾
-          </button>
+          <div style="display:flex;gap:0.35rem;align-items:center">
+            <button type="button" class="btn-dojo-toggle-filtro" onclick="event.stopPropagation();Imitazione.toggleDrills()">
+              🇧🇷 Pares &amp; Drills
+            </button>
+            <button type="button" class="btn-dojo-toggle-filtro" aria-label="Abrir filtros de nível e origem">
+              Filtros ▾
+            </button>
+          </div>
         </div>
+        ${this._mostrarDrills ? this._htmlDrillsFoneticos() : ''}
       `;
       return;
     }
@@ -178,8 +245,33 @@ const Imitazione = {
       <div class="dojo-level-pills" style="margin-top:0.35rem">
         <span style="font-size:0.75rem;font-weight:700;color:var(--cor-inchiostro-claro, #5A4535);margin-right:0.2rem">NÍVEL:</span>
         ${niveis.map(lvl => pillNivel(lvl)).join('')}
+        <button type="button" class="dojo-level-pill ${this._mostrarDrills ? 'ativo' : ''}" onclick="Imitazione.toggleDrills()">🇧🇷 Microdrills Fonéticos</button>
       </div>
+      ${this._mostrarDrills ? this._htmlDrillsFoneticos() : ''}
     `;
+  },
+
+  _htmlDrillsFoneticos() {
+    return `
+      <div class="phonetic-drills-panel" id="phonetic-drills-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem">
+          <strong style="font-size:0.9rem">🇧🇷 Microdrills Fonéticos (Italiano para Brasileiros)</strong>
+          <button type="button" class="starter-modal-close" aria-label="Fechar microdrills" onclick="Imitazione.toggleDrills()">×</button>
+        </div>
+        <div class="phonetic-drills-grid">
+          ${this.PHONETIC_DRILLS.map(d => `
+            <div class="phonetic-drill-card">
+              <div style="font-weight:700;font-size:0.84rem;margin-bottom:0.2rem">${d.titulo}</div>
+              <div style="font-size:0.75rem;opacity:0.85;margin-bottom:0.35rem">${d.dica}</div>
+              <div>
+                ${d.exemplos.map(e => {
+                  const safe = e.it.split('/')[0].trim().replace(/'/g, "\\'");
+                  return `<button type="button" class="phonetic-word-chip" onclick="App.pronunciar('${safe}')" title="${e.pt}">🔊 ${e.it}</button>`;
+                }).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
   },
 
   // Reprodução em velocidade dupla do modelo nativo
@@ -664,7 +756,11 @@ const Imitazione = {
             </button>
           </div>
           <div id="dojo-mic-status" class="dojo-mic-status">
-            Toque no microfone e pronuncie a frase
+            Toque no microfone e pronuncie a frase <small style="display:block;opacity:0.75;margin-top:0.2rem">Ótimo ritmo! 🌟 (avaliação offline aproximada pelo navegador)</small>
+          </div>
+          <div style="display:flex;gap:0.6rem;justify-content:center;margin-top:0.8rem">
+            <button type="button" class="btn-secondario" ${this.itemAtual === 0 ? 'disabled' : ''} onclick="Imitazione.retroceder()">← Anterior</button>
+            <button type="button" class="btn-secondario" onclick="Imitazione.avancar()">Próxima →</button>
           </div>
         </div>
       </div>

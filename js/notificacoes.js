@@ -117,16 +117,86 @@ const Notificacoes = {
     return { devidas, novas };
   },
 
+  // ── Gera arquivo .ics (RFC 5545) para iOS/Android ─────────
+  gerarConteudoICS(horaStr) {
+    const hora = (horaStr && /^\d{2}:\d{2}$/.test(horaStr)) ? horaStr : this.getHora();
+    const [hh, mm] = hora.split(':');
+    const agora = new Date();
+    const dt = `${agora.getFullYear()}${String(agora.getMonth() + 1).padStart(2, '0')}${String(agora.getDate()).padStart(2, '0')}T${hh}${mm}00`;
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Italiano Autentico//Study Reminder//PT',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:italiano-autentico-daily-${hh}${mm}@local`,
+      `DTSTAMP:${dt}`,
+      `DTSTART:${dt}`,
+      'DURATION:PT5M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:🇮🇹 Italiano Autentico — 5 min de estudo',
+      'DESCRIPTION:Hora da sua micro-sessão diária de italiano (offline-first).',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT0M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Italiano Autentico — 5 min de estudo',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+  },
+
+  baixarLembreteICS(horaStr) {
+    if (typeof document === 'undefined' || typeof Blob === 'undefined') return null;
+    const content = this.gerarConteudoICS(horaStr);
+    try {
+      const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'italiano-autentico-lembrete.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+      if (typeof App !== 'undefined' && typeof App.notificar === 'function') {
+        App.notificar('📅 Lembrete .ics gerado! Abra para adicionar ao Calendário.', 'sucesso');
+      }
+    } catch (_) {}
+    return content;
+  },
+
   // ── Renderiza o card de configuração no Perfil ──────────
   renderizarCard() {
-    const suporta = 'Notification' in window;
+    const suporta = typeof window !== 'undefined' && ('Notification' in window);
     const perm    = suporta ? Notification.permission : 'unsupported';
     const hora    = this.getHora();
+    const it      = typeof I18n !== 'undefined' && I18n.idioma === 'it';
+    const icsBlock = `
+      <div style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px dashed rgba(0,0,0,0.12)">
+        <button type="button" class="btn-secondario" style="width:100%;font-size:0.82rem" onclick="Notificacoes.baixarLembreteICS()">
+          📅 ${it ? 'Salva nel Calendario (.ics — iOS/Android)' : 'Salvar no Calendário (.ics — iOS/Android)'}
+        </button>
+        <p class="notif-dica" style="margin-top:0.35rem;font-size:0.74rem;opacity:0.82">
+          ${it
+            ? 'Su iPhone/iPad Safari, usa il file .ics o aggiungi l’app alla Schermata Home (Condividi → Aggiungi a Home).'
+            : 'No iPhone/iPad Safari, use o arquivo .ics acima (funciona sempre) e instale via Compartilhar → Adicionar à Tela de Início.'}
+        </p>
+      </div>`;
 
-    if (!suporta) return '';
+    if (!suporta) {
+      return `<div class="notif-card" id="notif-ics-card">
+        <div class="notif-titulo">🔔 ${it ? 'Promemoria di Studio' : 'Lembretes de Estudo'}</div>
+        <div class="notif-status pendente">📱 ${it ? 'Modalità Calendario (.ics)' : 'Modo Calendário (.ics — iOS/Offline)'}</div>
+        <div class="notif-hora-row">
+          <label class="notif-hora-label">⏰ ${it ? 'Orario:' : 'Horário:'}</label>
+          <input type="time" class="notif-hora-input" value="${hora}" onchange="Notificacoes.setHora(this.value)">
+        </div>
+        ${icsBlock}
+      </div>`;
+    }
 
     const { devidas, novas } = this._contarCartas();
-    const it = typeof I18n !== 'undefined' && I18n.idioma === 'it';
 
     const cartasTexto = devidas + novas > 0
       ? `📚 ${devidas} ${it ? 'da ripassare' : 'em revisão'} · ${novas} ${it ? 'nuove oggi' : 'novas hoje'}`
@@ -141,6 +211,7 @@ const Notificacoes = {
           <label class="notif-hora-label">⏰ ${it ? 'Ricordami alle:' : 'Lembrar às:'}</label>
           <input type="time" class="notif-hora-input" value="${hora}" onchange="Notificacoes.setHora(this.value)">
         </div>
+        ${icsBlock}
       </div>`;
     }
     if (perm === 'denied') {
@@ -148,6 +219,7 @@ const Notificacoes = {
         <div class="notif-titulo">🔔 ${it ? 'Promemoria di Studio' : 'Lembretes de Estudo'}</div>
         <div class="notif-status negado">🚫 ${it ? 'Permesso negato nel browser' : 'Permissão negada no browser'}</div>
         <p class="notif-dica">${it ? 'Per attivare: Impostazioni browser → Notifiche → Consenti per questo sito.' : 'Para ativar: Configurações do browser → Notificações → Permitir para este site.'}</p>
+        ${icsBlock}
       </div>`;
     }
     return `<div class="notif-card">
@@ -157,6 +229,7 @@ const Notificacoes = {
       <button class="btn-primario" onclick="Notificacoes.pedirPermissao()" style="margin-top:0.5rem;width:100%">
         🔔 ${it ? 'Attiva Promemoria' : 'Ativar Lembretes'}
       </button>
+      ${icsBlock}
     </div>`;
   },
 
@@ -168,3 +241,7 @@ const Notificacoes = {
     }
   },
 };
+
+if (typeof window !== 'undefined') window.Notificacoes = Notificacoes;
+if (typeof globalThis !== 'undefined') globalThis.Notificacoes = Notificacoes;
+if (typeof module !== 'undefined' && module.exports) module.exports = Notificacoes;

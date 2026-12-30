@@ -1,12 +1,12 @@
 // ============================================================
-// sw.js — Service Worker  |  Cache v165  |  Offline-first PWA
+// sw.js — Service Worker  |  Cache v166  |  Offline-first PWA
 // Estratégia:
 //   • Static assets  → cache-first  (JS, CSS, HTML, ícones)
 //   • /data/*.json   → network-first com fallback de cache
 //   • Google Fonts   → stale-while-revalidate (cache após 1ª carga)
 // ============================================================
 
-const CACHE = 'italiano-v165';
+const CACHE = 'italiano-v166';
  
 // Todos os arquivos necessários para rodar 100% offline
 const STATIC = [
@@ -17,6 +17,8 @@ const STATIC = [
   './css/italia.css?v=165',
   './css/habit_engine.css',
   './css/habit_engine.css?v=164',
+  './css/editorial_craft.css',
+  './css/editorial_craft.css?v=166',
   // Dicionários desacoplados i18n
   './data/locales/pt-BR.json',
   './data/locales/it-IT.json',
@@ -46,7 +48,7 @@ const STATIC = [
   './js/core/state.js',
   './js/core/state.js?v=93',
   './js/core/navigation.js',
-  './js/core/navigation.js?v=164',
+  './js/core/navigation.js?v=166',
   './js/core/xp.js',
   './js/core/xp.js?v=93',
   './js/core/stats.js',
@@ -69,27 +71,30 @@ const STATIC = [
   './js/core.js?v=164',
   './js/dialoghi.js?v=99',
   './js/canzoni.js?v=99',
-  './js/imitazione.js?v=99',
+  './js/imitazione.js?v=166',
   './js/ebbinghaus.js',
   './js/ebbinghaus.js?v=158',
-  './js/flashcards.js?v=165',
+  './js/flashcards.js?v=166',
   './js/production.js',
   './js/production.js?v=165',
-  './js/grammar.js?v=99',
+  './js/grammar.js?v=166',
   './js/heatmap.js?v=99',
   './js/onboarding.js?v=164',
   './js/habit_engine.js',
   './js/habit_engine.js?v=164',
-  './js/profilo.js?v=164',
+  './js/editorial_craft.js',
+  './js/editorial_craft.js?v=166',
+  './js/profilo.js?v=166',
   './js/progression.js?v=86',
   './js/quiz.js?v=99',
   './js/quiz_data.js',
   './js/vocab.js?v=99',
   './js/i18n.js?v=99',
   './js/notificacoes.js',
+  './js/notificacoes.js?v=166',
   './js/tour.js',
   './js/storie.js',
-  './js/storie.js?v=99',
+  './js/storie.js?v=166',
   './js/ia-import.js',
   './js/ia-import.js?v=91',
   // WASM Config

@@ -26,6 +26,7 @@ const Storie = {
   _filtroNivel: '',
   _filtroTexto: '',
   _filtroOrigem: '',
+  _filtroIdealI1: false,
   _escListener: null,
   _tradCache: {},   // cache in-memory: palavra → tradução
 
@@ -173,10 +174,17 @@ const Storie = {
     const counts = {};
     todas.forEach(s => { counts[s.nivel] = (counts[s.nivel] || 0) + 1; });
 
-    let filtrate = todas;
+    const cefrRank = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+    let filtrate = [...todas].sort((a, b) => (cefrRank[a.nivel] || 99) - (cefrRank[b.nivel] || 99));
     if (this._filtroOrigem === 'custom') filtrate = filtrate.filter(s => s._custom || s.custom);
     if (this._filtroOrigem === 'nativo') filtrate = filtrate.filter(s => !s._custom && !s.custom);
     if (this._filtroNivel) filtrate = filtrate.filter(s => s.nivel === this._filtroNivel);
+    if (this._filtroIdealI1 && typeof CoverageMeter !== 'undefined' && typeof CoverageMeter.calculate === 'function') {
+      filtrate = filtrate.filter(s => {
+        const cov = this._estimarCobertura(s);
+        return cov !== null && cov >= 80 && cov <= 98;
+      });
+    }
     if (this._filtroTexto) {
       const q = this._filtroTexto.toLowerCase();
       filtrate = filtrate.filter(s =>
@@ -212,6 +220,11 @@ const Storie = {
           <option value="">🎯 Nível</option>
           ${niveis.filter(n=>counts[n]).map(n=>`<option value="${n}" ${this._filtroNivel===n?'selected':''}>${n} (${counts[n]})</option>`).join('')}
         </select>
+        <button type="button" class="btn-story-key${this._filtroIdealI1 ? ' ativo' : ''}"
+          onclick="Storie._filtroIdealI1=!Storie._filtroIdealI1;Storie.renderizarSeletor()"
+          title="Filtrar histórias na zona ideal de aprendizado (Laufer 95%)">
+          🎯 Ideal i+1
+        </button>
       </div>
       <!-- Grid de histórias (4 colunas) -->
       <div class="storie-grid">`;
@@ -223,25 +236,31 @@ const Storie = {
       const sTituloEsc = this._escape(s.titulo);
       const sAutorEsc = this._escape(s.autor || '');
       const sIconeEsc = this._escape(s.icone || '📜');
-      const sNivelEsc = this._escape(s.nivel);
+      const sSinopseEsc = this._escape(s.descricao_pt || s.descricao || '');
+      const minEst = this._estimarTempoMin(s);
       html += `
         <div onclick="Storie.abrirStoria('${sIdEsc}')"
-          style="background:var(--cor-marmore);border-radius:14px;padding:1.2rem 1rem;text-align:center;
+          style="background:var(--cor-marmore);border-radius:14px;padding:1.1rem 0.95rem;text-align:center;
                  box-shadow:0 3px 12px rgba(0,0,0,0.09);cursor:pointer;border:2px solid transparent;
                  transition:transform 0.18s,box-shadow 0.18s,border-color 0.18s;
                  display:flex;flex-direction:column;align-items:center;gap:0.35rem"
           onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 22px rgba(0,0,0,0.14)';this.style.borderColor='${corN}'"
           onmouseout="this.style.transform='';this.style.boxShadow='0 3px 12px rgba(0,0,0,0.09)';this.style.borderColor='transparent'">
-          <div style="font-size:2.4rem;line-height:1.1">${sIconeEsc}</div>
+          <div style="font-size:2.3rem;line-height:1.1">${sIconeEsc}</div>
           <div style="font-family:'Cinzel',serif;font-size:0.88rem;font-weight:700;color:var(--cor-veneziano-escuro);line-height:1.3">
             ${sTituloEsc}${isLida?'<span style="font-size:0.6rem;background:#2A9D8F;color:#fff;padding:0.08rem 0.35rem;border-radius:4px;margin-left:0.3rem;vertical-align:middle">✓</span>':''}${s._custom?'<span class="ia-custom-badge">IA</span>':''}
           </div>
           ${s._custom?`<button class="ia-del-btn" onclick="event.stopPropagation();IAImport.excluir('storia','${sIdEsc}')">🗑️ Remover</button>`:''}
           <div style="font-size:0.72rem;color:var(--cor-inchiostro-claro,#5A4535);font-style:italic">${sAutorEsc}</div>
-          <div style="display:flex;gap:0.4rem;align-items:center;margin-top:0.2rem">
+          ${sSinopseEsc ? `<div style="font-size:0.72rem;color:var(--cor-pietra,#6B5E51);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${sSinopseEsc}</div>` : ''}
+          <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:0.2rem">
             <span style="font-size:0.7rem;font-weight:800;padding:0.1rem 0.5rem;border-radius:6px;background:${corN};color:#fff">${s.nivel}</span>
+            <span style="font-size:0.7rem;color:var(--cor-pietra,#6B5E51);font-weight:600">⏱️ ~${minEst}m</span>
             <span style="font-size:0.72rem;color:${corN};font-weight:700">+${s.xp_recompensa||50} XP</span>
           </div>
+          <button type="button" class="btn-story-key" onclick="event.stopPropagation();Storie.abrirPreAquecimento('${sIdEsc}')">
+            🔑 5 Chaves
+          </button>
         </div>`;
     }
 
@@ -251,6 +270,132 @@ const Storie = {
 
     html += '</div>';
     c.innerHTML = html;
+  },
+
+  // ── Ponte i+1: Tempo estimado, Pre-Warm 5 Chaves & Sentence Mining ──
+  _estimarTempoMin(s) {
+    if (!s || !Array.isArray(s.testo)) return 2;
+    const totalWords = s.testo.reduce((acc, p) => {
+      const txt = typeof p === 'string' ? p : (p.italiano || '');
+      return acc + txt.split(/\s+/).filter(Boolean).length;
+    }, 0);
+    return Math.max(1, Math.round(totalWords / 110));
+  },
+
+  _estimarCobertura(s) {
+    try {
+      if (typeof CoverageMeter === 'undefined' || typeof CoverageMeter.calculate !== 'function') return null;
+      const txt = (s.testo || []).map(p => (typeof p === 'string' ? p : p.italiano || '')).join(' ');
+      const res = CoverageMeter.calculate(txt);
+      return Number.isFinite(res?.percentage) ? res.percentage : null;
+    } catch (_) {
+      return null;
+    }
+  },
+
+  extrairChaves(storia, max = 5) {
+    if (!storia || !Array.isArray(storia.testo)) return [];
+    const seen = new Set();
+    const chaves = [];
+    for (const p of storia.testo) {
+      if (p && Array.isArray(p.parole)) {
+        for (const w of p.parole) {
+          const term = String(w.parola || '').trim();
+          const key = term.toLowerCase();
+          if (term && !seen.has(key)) {
+            seen.add(key);
+            chaves.push({
+              parola: term,
+              traduzione: w.traduzione || '',
+              ipa: w.ipa || '',
+              categoria: w.categoria || ''
+            });
+            if (chaves.length >= max) return chaves;
+          }
+        }
+      }
+    }
+    if (chaves.length < max) {
+      for (const p of storia.testo) {
+        const txt = typeof p === 'string' ? p : (p.italiano || '');
+        const tokens = txt.replace(/[.,!?;:"'()«»—]/g, ' ').split(/\s+/).filter(t => t.length >= 5);
+        for (const t of tokens) {
+          const key = t.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            chaves.push({ parola: t, traduzione: '', ipa: '', categoria: '' });
+            if (chaves.length >= max) return chaves;
+          }
+        }
+      }
+    }
+    return chaves;
+  },
+
+  abrirPreAquecimento(id) {
+    const s = (this.dados?.storie || []).find(item => item.id === id);
+    if (!s || typeof document === 'undefined') return;
+    const chaves = this.extrairChaves(s, 5);
+    const existing = document.getElementById('story-prewarm-modal');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'story-prewarm-modal';
+    overlay.className = 'story-prewarm-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    const idEsc = this._escAttr(s.id);
+    overlay.innerHTML = `
+      <div class="story-prewarm-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem">
+          <h3 style="margin:0;font-family:'Cinzel',serif;font-size:1.1rem">🔑 5 Chaves · ${this._escape(s.titulo)}</h3>
+          <button type="button" class="starter-modal-close" aria-label="Fechar" onclick="document.getElementById('story-prewarm-modal')?.remove()">×</button>
+        </div>
+        <p style="font-size:0.82rem;color:var(--cor-pietra,#6B5E51);margin:0 0 0.85rem">Aqueça o vocabulário essencial antes de ler para chegar perto de 95% de compreensão (Laufer).</p>
+        ${chaves.map(c => {
+          const wEsc = c.parola.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <div class="story-prewarm-item">
+              <div>
+                <div style="font-weight:700;font-size:0.98rem">${this._escape(c.parola)} ${c.ipa ? `<small style="opacity:0.7;font-weight:400">${this._escape(c.ipa)}</small>` : ''}</div>
+                <div style="font-size:0.8rem;color:var(--cor-pietra,#6B5E51)">${this._escape(c.traduzione || 'Toque em 🔊 para ouvir')}</div>
+              </div>
+              <button type="button" class="starter-audio-btn" onclick="if(typeof App!=='undefined'&&App.pronunciar)App.pronunciar('${wEsc}')" aria-label="Ouvir ${this._escape(c.parola)}">🔊</button>
+            </div>`;
+        }).join('')}
+        <div style="display:flex;gap:0.55rem;margin-top:0.9rem">
+          <button type="button" class="btn-primario" style="flex:1" onclick="document.getElementById('story-prewarm-modal')?.remove();Storie.abrirStoria('${idEsc}')">Abrir história →</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+  },
+
+  minarFrase(fraseIt, tradPt = '', palavra = '') {
+    const it = String(fraseIt || '').trim();
+    if (!it) return null;
+    const card = {
+      id: `w_mined_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      italiano: String(palavra || it.split(/\s+/).slice(0, 3).join(' ')).trim(),
+      portugues: String(tradPt || 'Frase minerada').trim(),
+      exemplo: it,
+      exemplo_pt: String(tradPt || '').trim(),
+      categoria: 'mined',
+      _custom: true,
+      _mined: true
+    };
+    try {
+      const raw = localStorage.getItem('it_vocab_custom') || '[]';
+      const arr = JSON.parse(raw);
+      arr.unshift(card);
+      localStorage.setItem('it_vocab_custom', JSON.stringify(arr));
+    } catch (_) {}
+    if (typeof App !== 'undefined' && App.estado && Array.isArray(App.estado.vocabCache)) {
+      App.estado.vocabCache.unshift(card);
+    }
+    if (typeof App !== 'undefined' && typeof App.notificar === 'function') {
+      App.notificar('⛏️ Frase salva nos Flashcards!', 'sucesso');
+    }
+    return card;
   },
 
   // ── Utilitários do Leitor de Livro ──────────────────────────
@@ -693,6 +838,8 @@ const Storie = {
             <span>${il ? 'Successiva' : 'Próxima'}</span> ▶
           </button>
         `}
+      <button type="button" class="btn-mine-sentence" onclick="Storie.minarFrase((Storie._paginas[Storie.paginaAtual-1]?.blocos?.[0]?.italiano||''), (Storie._paginas[Storie.paginaAtual-1]?.blocos?.[0]?.portugues||''), '')" title="Salvar frase nos Flashcards">⛏️ Minar</button>
+      <button type="button" class="btn-focus-toggle" onclick="if(typeof EditorialCraft!=='undefined')EditorialCraft.toggleFocusMode()" title="Alternar Modo Foco">🎯</button>
       </footer>
 
       <!-- Modal flutuante de palavra -->

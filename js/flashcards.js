@@ -1177,6 +1177,26 @@ const Flashcards = {
       const wasNew = !fsrs || fsrs.state === 'new';
       const updated = FSRS.review(fsrs, rating);
 
+      // Poda histórico embutido para proteger cota localStorage
+      if (Array.isArray(updated.history) && updated.history.length > 5) {
+        updated.history = updated.history.slice(-5);
+      }
+      // Log compacto em it_fsrs_revlog
+      try {
+        const revlog = JSON.parse(localStorage.getItem('it_fsrs_revlog') || '[]');
+        revlog.push({ id: carta.id, r: rating, ts: Date.now() });
+        localStorage.setItem('it_fsrs_revlog', JSON.stringify(revlog.slice(-200)));
+      } catch (_) {}
+
+      const adv = (typeof this.getAdvancedSettings === 'function')
+        ? this.getAdvancedSettings()
+        : { fastMode: false, dailyLimit: 15, intraDayAgain: true };
+
+      // Repetição intra-sessão no "Again" preservando ordem (.push())
+      if (rating === 1 && adv.intraDayAgain && Array.isArray(this.cartasDisponiveis)) {
+        this.cartasDisponiveis.push(carta);
+      }
+
       // Track error count for "Parole Difficili" feature
       // FSRS.review spreads ...card so 'erros' is preserved; we update it here
       const errosAnteriores = updated.erros || 0;
@@ -1236,7 +1256,8 @@ const Flashcards = {
       // ── Animação imediata da Curva Ebbinghaus (Seta subindo até 100% ou 85%) ──
       this.atualizarEbbinghaus();
 
-      // Micro-pausa de 650ms para absorção cognitiva visual da retenção restaurada
+      // Micro-pausa cognitiva (0ms no fastMode, 650ms padrão)
+      const delayMs = adv.fastMode ? 0 : 650;
       setTimeout(() => {
         try {
           this.proxima();
@@ -1245,7 +1266,7 @@ const Flashcards = {
           this._cardEmAvaliacaoId = null;
           botoesAvaliar.forEach(b => { if (b) b.disabled = false; });
         }
-      }, 650);
+      }, delayMs);
     } catch (err) {
       console.error('[FSRS] avaliar() error:', err);
       App.notificar('notif_fc_erro_resposta', 'erro');
@@ -1781,6 +1802,50 @@ const Flashcards = {
       return;
     }
     this.iniciarComPalavrasCustom(vistasHoje.slice(0, 8), '🌙 Revisão Pré-Sono');
+  },
+
+  // ── Preset Avançado SRS (it_fsrs_adv — RF-12) ────────────
+  getAdvancedSettings() {
+    const defaults = { fastMode: false, dailyLimit: 15, intraDayAgain: true };
+    try {
+      const saved = JSON.parse(localStorage.getItem('it_fsrs_adv') || '{}');
+      const lim = Number(saved.dailyLimit);
+      return {
+        fastMode: saved.fastMode === true,
+        intraDayAgain: saved.intraDayAgain !== false,
+        dailyLimit: Number.isFinite(lim) && lim >= 0 ? lim : 15
+      };
+    } catch (_) {
+      return defaults;
+    }
+  },
+
+  saveAdvancedSettings(partial = {}) {
+    const merged = { ...this.getAdvancedSettings(), ...partial };
+    const lim = Number(merged.dailyLimit);
+    const next = {
+      fastMode: merged.fastMode === true,
+      intraDayAgain: merged.intraDayAgain !== false,
+      dailyLimit: Number.isFinite(lim) && lim >= 0 ? lim : 15
+    };
+    try { localStorage.setItem('it_fsrs_adv', JSON.stringify(next)); } catch (_) {}
+    return next;
+  },
+
+  updateAdvSettingsFromUI() {
+    if (typeof document === 'undefined') return;
+    const fastEl = document.getElementById('fc-adv-fastmode');
+    const intraEl = document.getElementById('fc-adv-intraday');
+    const limEl = document.getElementById('fc-adv-limit');
+    const next = this.saveAdvancedSettings({
+      fastMode: fastEl ? fastEl.checked : false,
+      intraDayAgain: intraEl ? intraEl.checked : true,
+      dailyLimit: limEl ? Number(limEl.value) : 15
+    });
+    if (typeof App !== 'undefined' && typeof App.notificar === 'function') {
+      App.notificar(`⚡ Ritmo SRS atualizado (${next.fastMode ? '0ms' : '650ms'} · limite ${next.dailyLimit === 0 ? 'ilimitado' : next.dailyLimit})`, 'sucesso');
+    }
+    return next;
   },
 
   // ── Practice all cards regardless of schedule ─────────────
@@ -2394,11 +2459,13 @@ if (typeof window !== 'undefined') {
 
     if (!Flashcards.cartaAtual || !Flashcards.cartasDisponiveis || Flashcards.cartasDisponiveis.length === 0) return;
 
-  // Espaço ou Enter: virar a carta
+  // Espaço ou Enter: virar a carta (ou avaliar como Bom no fastMode)
   if (key === ' ' || key === 'Enter') {
     e.preventDefault();
     if (!Flashcards.virada) {
       Flashcards.virar();
+    } else if (key === ' ' && typeof Flashcards.getAdvancedSettings === 'function' && Flashcards.getAdvancedSettings().fastMode) {
+      Flashcards.avaliar(3);
     }
     return;
   }

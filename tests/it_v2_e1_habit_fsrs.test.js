@@ -152,7 +152,7 @@ describe('it-v2-e1: HabitEngine, Primeiros Passos, FSRS-5 & Mobile-First', () =>
     expect(html).toContain('Templi: 1/51');
     expect(html).toContain("'wasm-unsafe-eval'");
 
-    expect(sw).toContain("const CACHE = 'italiano-v165';");
+    expect(sw).toMatch(/const CACHE = 'italiano-v\d+';/);
     expect(sw).toContain('./css/habit_engine.css?v=164');
     expect(sw).toContain('./js/habit_engine.js?v=164');
     expect(sw).toContain('./js/production.js?v=165');

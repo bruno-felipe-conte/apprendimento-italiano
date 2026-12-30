@@ -1,0 +1,335 @@
+/* =============================================================================
+   CSS/EDITORIAL_CRAFT.CSS — View Transitions, Modo Foco, NMA Scrubber,
+   Tabelas HTML seguras, Microdrills Fonéticos IT & Pre-Warm i+1 (it-v2-e2)
+   Harmonizado com Apple Liquid Glass (#9B2335 / #D4A843)
+   ============================================================================= */
+
+/* Modo Foco Imersivo */
+body.focus-mode .app-header,
+body.focus-mode .app-sidebar,
+body.focus-mode .bottom-nav,
+body.focus-mode .app-footer {
+  display: none !important;
+}
+
+body.focus-mode .app-main-wrapper {
+  margin-left: 0 !important;
+  padding-top: 4.1rem !important;
+  padding-bottom: 2.5rem !important;
+}
+
+.focus-exit-bar {
+  display: none;
+  position: fixed;
+  top: 0.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2800;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.95rem;
+  border-radius: 999px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.9));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border, rgba(155, 35, 53, 0.25));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  font-family: var(--fonte-ui, inherit);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+body.dark-mode .focus-exit-bar {
+  background: rgba(30, 26, 24, 0.92);
+  color: #FAF3E8;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.focus-mode .focus-exit-bar {
+  display: inline-flex;
+}
+
+.focus-exit-btn {
+  min-height: 32px;
+  border: none;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  background: var(--accent, #9B2335);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-focus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 35, 53, 0.28);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
+  color: var(--accent, #9B2335);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+body.dark-mode .btn-focus-toggle {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(244, 195, 201, 0.35);
+  color: #F4C3C9;
+}
+
+/* NMA Step Scrubber */
+.nma-scrubber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.68));
+  border: 1px solid var(--glass-border, rgba(155, 35, 53, 0.16));
+  font-size: 0.8rem;
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+}
+
+body.dark-mode .nma-scrubber {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FAF3E8;
+}
+
+.nma-scrubber-bar {
+  flex: 1 1 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(155, 35, 53, 0.14);
+  overflow: hidden;
+}
+
+.nma-scrubber-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9B2335, #D4A843);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Tabelas Markdown convertidas com segurança */
+.gram-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+  border-radius: 12px;
+  border: 1px solid rgba(155, 35, 53, 0.18);
+}
+
+.gram-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+}
+
+body.dark-mode .gram-md-table {
+  background: rgba(255, 255, 255, 0.04);
+  color: #F5EFE6;
+}
+
+.gram-md-table th,
+.gram-md-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+body.dark-mode .gram-md-table th,
+body.dark-mode .gram-md-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.gram-md-table thead th {
+  background: rgba(155, 35, 53, 0.12);
+  font-weight: 700;
+  color: var(--accent, #9B2335);
+}
+
+body.dark-mode .gram-md-table thead th {
+  background: rgba(155, 35, 53, 0.28);
+  color: #F4C3C9;
+}
+
+/* Pre-Warm Modal i+1 (Storie) */
+.story-prewarm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3350;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.story-prewarm-box {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--glass-bg, #FAF7F2);
+  border: 1px solid var(--glass-border, rgba(0, 0, 0, 0.12));
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  padding: 1.2rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .story-prewarm-box {
+  background: #221D1A;
+  color: #FAF3E8;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.story-prewarm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  margin-bottom: 0.5rem;
+}
+
+body.dark-mode .story-prewarm-item {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.btn-story-key {
+  min-height: 30px;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 35, 53, 0.28);
+  background: rgba(155, 35, 53, 0.08);
+  color: var(--accent, #9B2335);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark-mode .btn-story-key {
+  background: rgba(244, 195, 201, 0.14);
+  border-color: rgba(244, 195, 201, 0.32);
+  color: #F4C3C9;
+}
+
+.btn-mine-sentence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 30px;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 168, 67, 0.45);
+  background: rgba(212, 168, 67, 0.14);
+  color: var(--label-primary, #5C3A18);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark-mode .btn-mine-sentence {
+  color: #F3D998;
+}
+
+/* Microdrills Fonéticos Italianos (Dojo) */
+.phonetic-drills-panel {
+  margin: 0.85rem 0 1.1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.76));
+  border: 1px solid var(--glass-border, rgba(155, 35, 53, 0.18));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+body.dark-mode .phonetic-drills-panel {
+  background: rgba(30, 26, 24, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FAF3E8;
+}
+
+.phonetic-drills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+}
+
+.phonetic-drill-card {
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+body.dark-mode .phonetic-drill-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.phonetic-word-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.2rem 0.25rem 0 0;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 35, 53, 0.25);
+  background: rgba(155, 35, 53, 0.08);
+  color: var(--label-primary, #2C2418);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.dark-mode .phonetic-word-chip {
+  background: rgba(244, 195, 201, 0.14);
+  border-color: rgba(244, 195, 201, 0.3);
+  color: #FAF3E8;
+}
+
+/* Preset avançado SRS */
+.fc-adv-details {
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.6));
+  border: 1px solid var(--glass-border, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+}
+
+body.dark-mode .fc-adv-details {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F5EFE6;
+}
+
+/* View Transitions suave (respeita prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}

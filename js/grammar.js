@@ -329,7 +329,20 @@ const Grammatica = {
     html += '<div class="gram-lesson-nav">';
     html += `<button class="gram-btn-back" onclick="Grammatica.voltarSeletor()">‹ Todos os módulos</button>`;
     html += `<div class="gram-lesson-breadcrumb"><span>${mod.id}</span>${u.num ? ` › <span>${u.num}</span>` : ''}</div>`;
+    html += `<button type="button" class="btn-focus-toggle" onclick="if(typeof EditorialCraft!=='undefined')EditorialCraft.toggleFocusMode()" title="Alternar Modo Foco">🎯 Modo Foco</button>`;
     html += '</div>';
+
+    // NMA Step Scrubber
+    const etapaOrd = ['inducao', 'aprender', 'praticar', 'revisar'];
+    const etapaIdx = Math.max(0, etapaOrd.indexOf(this.etapaAtual || 'inducao'));
+    const etapaPct = Math.round(((etapaIdx + 1) / 3) * 100);
+    const scrubberPct = Math.min(100, etapaPct);
+    html += `
+      <div class="nma-scrubber" aria-label="Progresso da lição">
+        <span>Etapa <strong>${Math.min(etapaIdx + 1, 3)}</strong> de 3</span>
+        <div class="nma-scrubber-bar"><div class="nma-scrubber-fill" style="width:${scrubberPct}%"></div></div>
+        <span><strong>${scrubberPct}%</strong></span>
+      </div>`;
 
     // Cabeçalho da lição
     html += '<div class="gram-lesson-header">';
@@ -1085,13 +1098,50 @@ const Grammatica = {
       </div>`;
   },
 
+  // ─── Helper seguro: converte Markdown |---| em <table> HTML escapada ───
+  _renderTabelaVisual(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    if (/<table\b/i.test(raw)) return `<div class="gram-table-wrap">${raw}</div>`;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hasSep = lines.some(l => /^\|?[\s:-]+\|[\s|:-]+\|?$/.test(l));
+    if (!hasSep || !lines.some(l => l.includes('|'))) {
+      return raw;
+    }
+    const esc = (t) => (typeof App !== 'undefined' && typeof App.escapeHtml === 'function')
+      ? App.escapeHtml(t)
+      : String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const splitRow = (line) => line.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const cur = lines[i];
+      const next = lines[i + 1] || '';
+      if (cur.includes('|') && /^\|?[\s:-]+\|[\s|:-]+\|?$/.test(next)) {
+        const headers = splitRow(cur);
+        const bodyRows = [];
+        i += 2;
+        while (i < lines.length && lines[i].includes('|')) {
+          bodyRows.push(splitRow(lines[i]));
+          i++;
+        }
+        out.push(
+          `<div class="gram-table-wrap"><table class="gram-md-table"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        );
+      } else {
+        out.push(`<p>${esc(cur)}</p>`);
+        i++;
+      }
+    }
+    return out.join('');
+  },
+
   // ─── FASE 3: Tabela Visual (Sempre Visível) ───
   _htmlFase3Tabela(u) {
     if (!u.tabela_visual) return '';
     return `
       <div class="gram-camada-bloco">
         <div class="gram-camada-label">${I18n.t('gram_fase3_label')}</div>
-        <div class="gram-tabela-sem-details">${u.tabela_visual}</div>
+        <div class="gram-tabela-sem-details">${this._renderTabelaVisual(u.tabela_visual)}</div>
       </div>`;
   },
 
@@ -1179,7 +1229,7 @@ const Grammatica = {
     return `<details class="gram-tabela-visual">
       <summary>📋 Consulta Rápida da Regra (clique se precisar lembrar durante os exercícios)</summary>
       <div class="gram-tabela-conteudo">
-        ${u.tabela_visual || ''}
+        ${this._renderTabelaVisual(u.tabela_visual || '')}
         ${u.tecnica ? `<div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px dashed #d9cbb8">${this._formatarTeoria(u.tecnica)}</div>` : ''}
       </div>
     </details>`;

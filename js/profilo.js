@@ -201,7 +201,7 @@ const Profilo = {
         </div>
 
         <!-- Lembretes push — só renderiza se o módulo estiver carregado e a API disponível -->
-        ${(typeof Notificacoes !== 'undefined' && 'Notification' in window)
+        ${(typeof Notificacoes !== 'undefined')
           ? `<div class="profilo-card" style="margin-top:0">${Notificacoes.renderizarCard()}</div>`
           : ''}
 

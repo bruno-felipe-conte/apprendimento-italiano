@@ -140,10 +140,18 @@ const AppNavigation = {
         }
       });
 
-      // Show/hide sections
-      document.querySelectorAll('.section').forEach(sec => {
-        sec.classList.toggle('active', sec.id === `sec-${secao}`);
-      });
+      // Show/hide sections (usa View Transitions quando disponível)
+      const _swapSections = () => {
+        document.querySelectorAll('.section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === `sec-${secao}`);
+        });
+      };
+      const ec = (typeof window !== 'undefined' && window.EditorialCraft) || (typeof EditorialCraft !== 'undefined' ? EditorialCraft : null);
+      if (ec && typeof ec.transition === 'function') {
+        ec.transition(_swapSections);
+      } else {
+        _swapSections();
+      }
     }
 
     // Persist last section visited
