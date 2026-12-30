@@ -1,6 +1,6 @@
 {
   "name": "apprendimento-italiano",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Apprendi l'italiano con autenticità - Flashcard, Quiz e Vocabolario",
   "main": "sw.js",
   "type": "module",

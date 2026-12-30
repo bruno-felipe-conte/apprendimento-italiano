@@ -73,3 +73,14 @@
 - **Tags locais:** `it-v2-e1-fechada` (`7d83d62`) · `it-v2-e2-fechada` (`99c9a10`) · `it-v2-e3-fechada` (`1b8251e`) · `it-v2-e4-fechada` · `it-v2.0.0`
 - **Publicação remota:** 🔒 **Pausada** (portão de segurança `/auto-process`: aguardando confirmação explícita do usuário para `git push` em `origin main` e `origin gh-pages`).
 - **Rollback:** `git revert --no-commit b2ec7e6..HEAD` + bump de `CACHE` em `sw.js`.
+
+### Fechamento `/release` v2.0.0 (Produção Verificada)
+
+| Item | Status | Evidência |
+|---|---|---|
+| Branches & tags remotas (`origin`) | ✅ | `origin/main`, `origin/gh-pages` e 5 tags (`it-v2-e1-fechada`..`it-v2-e4-fechada`, `it-v2.0.0`) confirmadas em `ad0f060` |
+| Smoke test em produção (`https://bruno-felipe-conte.github.io/apprendimento-italiano/?cb=200`) | ✅ | `4/4` blocos `PASS` em Desktop `1280×800` e Mobile `390×844` (claro e escuro) |
+| Service Worker & Assets em produção | ✅ | `sw.js` `italiano-v168` (`HTTP 200`); todos os 9 novos assets (`css/habit_engine.css`, `js/habit_engine.js`, `css/editorial_craft.css`, `js/editorial_craft.js`, `js/sync_engine.js`, `js/content_importer.js`, `js/byok_ai.js`, `js/ui_primitives.js`, `js/audio_ui.js`) retornaram `HTTP 200` |
+| Fluxos das 4 ondas em produção | ✅ | Hero `"Hoje"` + Primeiros Passos (`0` jargões) + `⚡ Dia Corrido` (`1/5`, `ciao`); `#storie` (`38`×`🔑 5 Chaves`, `🎯 Ideal i+1`, `📥 Importar`, `✨ Gerador i+1`); `#imitazione` (4 microdrills IT); `#grammatica` (`.nma-scrubber` + `🎯 Modo Foco`); `#dialoghi` (`#dial-audio-player` `1/6`); `#quiz` (`#quiz-feedback`); `#profilo` (`1/51`, Competência Real, `IA3:...`, BYOK offline, `.ics`, Vozes IT/Neural); `#bottom-nav` 5 abas (`0` overlap) + `#mobile-explore-sheet` 10 módulos |
+| Console, Rede & Overflow | ✅ | `0` console errors · `0` HTTP `>= 400` · `0` overflow horizontal (`htmlW = bodyW = 384px ≤ 390px` em `templi` e `#profilo` dark) |
+| Alinhamento SemVer (`package.json` / `package-lock.json`) | ✅ | `1.0.0 → 2.0.0` (commit local de metadados/docs, sem `git push` automático) |
