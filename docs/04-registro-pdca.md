@@ -43,3 +43,16 @@
 `js/notificacoes.js` declarava `const Notificacoes = {...}` sem anexar em `window`/`globalThis`/`module.exports`, causando `TypeError` no sandbox `vm`. Adicionadas exportações globais seguras; `6/6` aprovados em seguida.
 
 **Rollback:** `git revert --no-commit it-v2-e2-fechada~1..it-v2-e2-fechada` + bump de `CACHE` em `sw.js`.
+
+### Fechamento Etapa `it-v2-e3` (`/check` + `/act` → tag `it-v2-e3-fechada`)
+
+| Item | Status | Evidência |
+|---|---|---|
+| Sintaxe JS (`node --check js/**/*.js`) & Scan | ✅ | `ALL IT JS SYNTAX OK`, `SECURITY SCAN CLEAN` |
+| Testes `it_v2_e3_sync_import_byok.test.js` + `security.test.js` | ✅ | `4/4` + `7/7` aprovados (`0` falhas) |
+| TypeScript (`npm run typecheck`) | ✅ | `0` erros |
+| `npm run fsrs:validate` | ✅ | `3/3` aprovados (`0` falhas) |
+| QA ao vivo (`http://localhost:8096/?cb=167`, Desktop `1280×800` e Mobile `390×844`, claro e escuro) | ✅ | `#sync-profile-card` (`IA3:...` gerado e mesclado), `#byok-profile-card` (offline, `type="password"`, persistência desmarcada), Roleplay **8 cenários italianos** (`Al Bar Italiano` ramificou sobre `cappuccino` + selo offline honesto, fecha com `Escape`), Gerador `i+1` (5 chips + prompt JSON), `ContentImporter` (3 abas, prévia artigo e Anki `1 card(s) pronto(s)`), `0` console errors, `0` HTTP `>= 400`, `0` overflow horizontal |
+| Service Worker & CSP | ✅ | `sw.js` `italiano-v167`, CSP preserva `'wasm-unsafe-eval'` e adiciona apenas `generativelanguage.googleapis.com`, `api.openai.com`, `api.github.com` |
+
+**Rollback:** `git revert --no-commit it-v2-e3-fechada~1..it-v2-e3-fechada` + bump de `CACHE` em `sw.js`.

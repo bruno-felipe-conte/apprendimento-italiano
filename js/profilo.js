@@ -67,6 +67,8 @@ const Profilo = {
       <div class="profilo-grid">
 
         ${(typeof HabitEngine !== 'undefined' && typeof HabitEngine.renderCompetenciaCard === 'function') ? HabitEngine.renderCompetenciaCard() : ''}
+        ${(typeof ByokAI !== 'undefined' && typeof ByokAI.renderProfileCard === 'function') ? ByokAI.renderProfileCard() : ''}
+        ${(typeof SyncEngine !== 'undefined' && typeof SyncEngine.renderProfileCard === 'function') ? SyncEngine.renderProfileCard() : ''}
 
         <!-- General stats -->
         <div class="profilo-card">

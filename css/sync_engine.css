@@ -1,0 +1,55 @@
+/* =============================================================================
+   CSS/SYNC_ENGINE.CSS — Sync Local-First Opt-In & Merge (it-v2-e3)
+   Harmonizado com Apple Liquid Glass (#9B2335 / #D4A843)
+   ============================================================================= */
+
+.sync-card {
+  grid-column: 1 / -1;
+}
+
+.sync-ios-banner {
+  margin: 0.45rem 0 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(212, 168, 67, 0.14);
+  border: 1px solid rgba(212, 168, 67, 0.4);
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+}
+
+body.dark-mode .sync-ios-banner {
+  background: rgba(212, 168, 67, 0.2);
+  color: #F6DC9E;
+}
+
+.sync-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--label-secondary, var(--cor-pietra, #6B5E51));
+}
+
+.sync-code-area {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 76px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(155, 35, 53, 0.22);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  padding: 0.5rem 0.65rem;
+  margin-top: 0.4rem;
+}
+
+body.dark-mode .sync-code-area {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #EAE2D6;
+}

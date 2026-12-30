@@ -30,9 +30,9 @@
 | `RF-10` | Shadowing 2.0 em `Imitazione` (Anterior/Próxima, feedback não-punitivo) + 4 Microdrills Fonéticos italianos para brasileiros (*doppie*, `gl`/`gn`, `sc`, vogais abertas/fechadas). | `it-v2-e2` | `tests/it_v2_e2_active_editorial.test.js` + QA ao vivo | ✅ Concluído |
 | `RF-11` | `EditorialCraft`: `View Transitions API` (fallback + `prefers-reduced-motion`), Modo Foco Imersivo, NMA *step scrubber* e renderizador seguro de tabelas Markdown → `<table>`. | `it-v2-e2` | `tests/it_v2_e2_active_editorial.test.js` + QA ao vivo | ✅ Concluído |
 | `RF-12` | Preset Avançado SRS (`fastMode`, limite diário, repetição intra-sessão `.push()`, `it_fsrs_revlog`), correção do espaço vazio pós-sessão em Flashcards e lembrete `.ics` (RFC 5545). | `it-v2-e2` | `tests/it_v2_e2_active_editorial.test.js` + QA ao vivo | ✅ Concluído |
-| `RF-13` | `SyncEngine` local-first opt-in (`mergeStates()` idempotente, código offline `IA3:...`, Gist privado e alerta iOS Safari) sem quebrar `SafeStorage` nem `BroadcastChannel`. | `it-v2-e3` | Planejado | Pendente |
-| `RF-14` | `ContentImporter` direto com 3 abas: Artigo/Texto, Legenda `.srt`/`.vtt` e Anki `.tsv`/`.txt` com preview `i+1` e sanitização XSS. | `it-v2-e3` | Planejado | Pendente |
-| `RF-15` | `ByokAI` opcional (desligado por padrão, chave em `sessionStorage`) com 8 cenários ramificados de Roleplay em italiano + Gerador `i+1` com fallback 100% offline. | `it-v2-e3` | Planejado | Pendente |
+| `RF-13` | `SyncEngine` local-first opt-in (`mergeStates()` idempotente, código offline `IA3:...`, Gist privado e alerta iOS Safari) sem quebrar `SafeStorage` nem `BroadcastChannel`. | `it-v2-e3` | `tests/it_v2_e3_sync_import_byok.test.js` + QA ao vivo | ✅ Concluído |
+| `RF-14` | `ContentImporter` direto com 3 abas: Artigo/Texto, Legenda `.srt`/`.vtt` e Anki `.tsv`/`.txt` com preview `i+1` e sanitização XSS. | `it-v2-e3` | `tests/it_v2_e3_sync_import_byok.test.js` + QA ao vivo | ✅ Concluído |
+| `RF-15` | `ByokAI` opcional (desligado por padrão, chave em `sessionStorage`) com 8 cenários ramificados de Roleplay em italiano + Gerador `i+1` com fallback 100% offline. | `it-v2-e3` | `tests/it_v2_e3_sync_import_byok.test.js` + QA ao vivo | ✅ Concluído |
 | `RF-16` | `UIPrimitives` (*Circular Progress*, *Annotation Text* / *Correction Diff*, *Toggle Tooltip*, `--ease-*`) + correção `#quiz-feedback` no Modo Sem Rede. | `it-v2-e4` | Planejado | Pendente |
 | `RF-17` | `AudioUI` (*Voice Selector* pesquisável para vozes italianas `it-IT` + voz neural Piper Riccardo, *Audio Player* compacto em pílula e Transcrição sincronizada em `Dialoghi`). | `it-v2-e4` | Planejado | Pendente |
 
@@ -42,6 +42,6 @@
 |---|---|---|---|---|
 | `RNF-01` | Offline-first PWA: paridade `index.html` ↔ `sw.js`, preservação do cache `it-voice-*` e da CSP (`'wasm-unsafe-eval'`). | Todas | `tests/it_v2_e1_habit_fsrs.test.js` | ✅ Verificado (`it-v2-e1`) |
 | `RNF-02` | Preservação integral dos dados/chaves `it_*`, `SafeStorage` e sincronização multi-aba `BroadcastChannel`. | Todas | Suíte existente + novos | ✅ Verificado (`it-v2-e1`) |
-| `RNF-03` | Segurança por padrão: sanitização XSS em toda entrada/import/tabela, segredos BYOK/Gist fora de backups e logs, `sessionStorage` padrão. | `it-v2-e2` / `it-v2-e3` | `tests/security.test.js` + novos | Pendente |
+| `RNF-03` | Segurança por padrão: sanitização XSS em toda entrada/import/tabela, segredos BYOK/Gist fora de backups e logs, `sessionStorage` padrão. | `it-v2-e2` / `it-v2-e3` | `tests/security.test.js` + `it_v2_e3_sync_import_byok.test.js` | ✅ Verificado (`it-v2-e3`) |
 | `RNF-04` | Responsividade `360px–1440px`, `100dvh` com fallback, zero overflow horizontal e contraste WCAG 2.2 AA (claro/escuro). | Todas | Verificação visual ao vivo | Em andamento |
 | `RNF-05` | Zero novas dependências de runtime em `package.json`. | Todas | Auditoria `package.json` | Em andamento |

@@ -203,10 +203,12 @@ const Storie = {
 
     let html = `
       <!-- Linha 1: busca + ação -->
-      <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.55rem">
+      <div style="display:flex;gap:0.45rem;align-items:center;margin-bottom:0.55rem;flex-wrap:wrap">
         <input type="search" placeholder="${labels.cerca}" value="${this._filtroTexto}"
           oninput="Storie._filtroTexto=this.value;Storie.renderizarSeletor()"
-          style="flex:1;min-width:0;padding:0.45rem 0.8rem;border:1.5px solid var(--cor-pietra);border-radius:20px;font-size:0.88rem;background:var(--cor-marmore);color:var(--cor-inchiostro);font-family:inherit">
+          style="flex:1;min-width:160px;padding:0.45rem 0.8rem;border:1.5px solid var(--cor-pietra);border-radius:20px;font-size:0.88rem;background:var(--cor-marmore);color:var(--cor-inchiostro);font-family:inherit">
+        <button type="button" class="btn-secondario" onclick="if(typeof ContentImporter!=='undefined')ContentImporter.openModal('texto')" style="white-space:nowrap;font-size:0.78rem;padding:0.4rem 0.7rem">📥 Importar</button>
+        <button type="button" class="btn-secondario" onclick="if(typeof ByokAI!=='undefined')ByokAI.openStoryGeneratorModal()" style="white-space:nowrap;font-size:0.78rem;padding:0.4rem 0.7rem">✨ Gerador i+1</button>
         <button class="btn-ia-add" onclick="IAImport.abrir('storia')" style="white-space:nowrap">🤖 via IA</button>
       </div>
       <!-- Linha 2: filtros -->

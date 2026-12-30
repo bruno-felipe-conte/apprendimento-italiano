@@ -1,0 +1,293 @@
+/* =============================================================================
+   CSS/BYOK_AI.CSS — Camada Híbrida Opcional BYOK, Roleplay & Gerador i+1
+   Harmonizado com Apple Liquid Glass (#9B2335 / #D4A843) — it-v2-e3
+   ============================================================================= */
+
+.byok-card { grid-column: 1 / -1; }
+
+.byok-privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #2E6A3E;
+  background: rgba(46, 125, 74, 0.12);
+  border: 1px solid rgba(46, 125, 74, 0.28);
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  margin: 0.35rem 0 0.6rem;
+}
+
+body.dark-mode .byok-privacy-badge {
+  color: #8FD6A1;
+  background: rgba(46, 125, 74, 0.22);
+}
+
+.byok-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  background: rgba(155, 35, 53, 0.08);
+  color: var(--accent, #9B2335);
+  border: 1px solid rgba(155, 35, 53, 0.2);
+}
+
+body.dark-mode .byok-status-pill {
+  background: rgba(244, 195, 201, 0.14);
+  color: #F4C3C9;
+  border-color: rgba(244, 195, 201, 0.3);
+}
+
+.byok-status-pill.ativa {
+  background: rgba(46, 125, 74, 0.14);
+  color: #2E6A3E;
+  border-color: rgba(46, 125, 74, 0.34);
+}
+
+.byok-desc {
+  font-size: 0.84rem;
+  color: var(--label-secondary, var(--cor-pietra, #6B5E51));
+  line-height: 1.5;
+  margin: 0 0 0.85rem;
+}
+
+.byok-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+}
+
+.byok-details {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+body.dark-mode .byok-details { border-top-color: rgba(255, 255, 255, 0.12); }
+
+.byok-details summary {
+  cursor: pointer;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+.byok-details summary::-webkit-details-marker { display: none; }
+
+.byok-form {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 0.85rem;
+}
+
+body.dark-mode .byok-form {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.byok-field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+}
+
+.byok-input, .byok-select, .byok-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1.5px solid rgba(155, 35, 53, 0.22);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  font-family: var(--fonte-ui, inherit);
+  font-size: 0.86rem;
+  padding: 0.55rem 0.7rem;
+}
+
+body.dark-mode .byok-input,
+body.dark-mode .byok-select,
+body.dark-mode .byok-textarea {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #FAF3E8;
+}
+
+.byok-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--label-secondary, var(--cor-pietra, #6B5E51));
+}
+
+.byok-feedback { font-size: 0.8rem; min-height: 1.1rem; margin-top: 0.35rem; }
+.byok-feedback.ok { color: #2E6A3E; font-weight: 600; }
+.byok-feedback.warn { color: #8F5E10; font-weight: 600; }
+
+.byok-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.byok-modal-box {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--glass-bg, #FAF7F2);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  border: 1px solid var(--glass-border, rgba(155, 35, 53, 0.2));
+  padding: 1.2rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .byok-modal-box {
+  background: #221D1A;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FAF3E8;
+}
+
+.byok-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.byok-modal-title { margin: 0 0 0.3rem; font-family: var(--fonte-titulo, 'Cinzel', Georgia, serif); font-size: 1.18rem; }
+
+.byok-modal-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.byok-scenarios-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .byok-scenarios-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.byok-scenario-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.65);
+  color: inherit;
+  padding: 0.45rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+body.dark-mode .byok-scenario-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.byok-scenario-btn.ativo {
+  border-color: var(--accent, #9B2335);
+  background: rgba(155, 35, 53, 0.12);
+  color: var(--accent, #9B2335);
+}
+
+body.dark-mode .byok-scenario-btn.ativo {
+  color: #F4C3C9;
+  border-color: #F4C3C9;
+}
+
+.byok-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  margin-bottom: 0.65rem;
+}
+
+body.dark-mode .byok-chat-log {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.byok-msg { padding: 0.55rem 0.75rem; border-radius: 12px; font-size: 0.85rem; line-height: 1.42; max-width: 92%; }
+.byok-msg.npc { align-self: flex-start; background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(155, 35, 53, 0.18); }
+body.dark-mode .byok-msg.npc { background: #2D2622; border-color: rgba(244, 195, 201, 0.22); }
+.byok-msg.user { align-self: flex-end; background: var(--accent, #9B2335); color: #FFFFFF; }
+.byok-msg-meta { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; opacity: 0.85; margin-bottom: 0.2rem; }
+.byok-speak-btn { border: none; background: transparent; cursor: pointer; font-size: 0.8rem; color: inherit; }
+.byok-msg-feedback { margin-top: 0.35rem; padding-top: 0.3rem; border-top: 1px dashed rgba(92, 77, 62, 0.25); font-size: 0.77rem; opacity: 0.9; }
+
+.byok-quick-replies { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
+.byok-chip {
+  border: 1px solid rgba(155, 35, 53, 0.28);
+  background: rgba(155, 35, 53, 0.08);
+  color: var(--accent, #9B2335);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+body.dark-mode .byok-chip { color: #F4C3C9; background: rgba(244, 195, 201, 0.14); }
+
+.byok-words-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; margin: 0.5rem 0 0.75rem; }
+.byok-word-pill { font-size: 0.76rem; padding: 0.22rem 0.6rem; border-radius: 999px; background: rgba(212, 168, 67, 0.18); border: 1px solid rgba(212, 168, 67, 0.4); font-weight: 600; }
+
+.byok-prompt-pre {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  padding: 0.7rem;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 210px;
+  overflow-y: auto;
+  margin: 0 0 0.65rem;
+}
+body.dark-mode .byok-prompt-pre { background: rgba(0, 0, 0, 0.3); border-color: rgba(255, 255, 255, 0.14); color: #EAE2D6; }

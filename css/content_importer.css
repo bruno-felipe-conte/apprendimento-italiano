@@ -1,0 +1,53 @@
+/* =============================================================================
+   CSS/CONTENT_IMPORTER.CSS — Importação Fluida Direta (it-v2-e3)
+   Harmonizado com Apple Liquid Glass (#9B2335 / #D4A843)
+   ============================================================================= */
+
+.ci-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.ci-tab-btn {
+  flex: 1 1 120px;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(155, 35, 53, 0.24);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+  font-family: var(--fonte-ui, inherit);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark-mode .ci-tab-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #FAF3E8;
+}
+
+.ci-tab-btn.ativa {
+  background: var(--accent, #9B2335);
+  border-color: var(--accent, #9B2335);
+  color: #FFFFFF;
+}
+
+.ci-preview-box {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(155, 35, 53, 0.08);
+  border: 1px solid rgba(155, 35, 53, 0.2);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--label-primary, var(--cor-inchiostro, #2C2418));
+}
+
+body.dark-mode .ci-preview-box {
+  background: rgba(244, 195, 201, 0.12);
+  border-color: rgba(244, 195, 201, 0.28);
+  color: #FAF3E8;
+}

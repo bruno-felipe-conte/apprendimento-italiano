@@ -1,12 +1,12 @@
 // ============================================================
-// sw.js — Service Worker  |  Cache v166  |  Offline-first PWA
+// sw.js — Service Worker  |  Cache v167  |  Offline-first PWA
 // Estratégia:
 //   • Static assets  → cache-first  (JS, CSS, HTML, ícones)
 //   • /data/*.json   → network-first com fallback de cache
 //   • Google Fonts   → stale-while-revalidate (cache após 1ª carga)
 // ============================================================
 
-const CACHE = 'italiano-v166';
+const CACHE = 'italiano-v167';
  
 // Todos os arquivos necessários para rodar 100% offline
 const STATIC = [
@@ -19,6 +19,12 @@ const STATIC = [
   './css/habit_engine.css?v=164',
   './css/editorial_craft.css',
   './css/editorial_craft.css?v=166',
+  './css/sync_engine.css',
+  './css/sync_engine.css?v=167',
+  './css/content_importer.css',
+  './css/content_importer.css?v=167',
+  './css/byok_ai.css',
+  './css/byok_ai.css?v=167',
   // Dicionários desacoplados i18n
   './data/locales/pt-BR.json',
   './data/locales/it-IT.json',
@@ -84,7 +90,13 @@ const STATIC = [
   './js/habit_engine.js?v=164',
   './js/editorial_craft.js',
   './js/editorial_craft.js?v=166',
-  './js/profilo.js?v=166',
+  './js/profilo.js?v=167',
+  './js/sync_engine.js',
+  './js/sync_engine.js?v=167',
+  './js/content_importer.js',
+  './js/content_importer.js?v=167',
+  './js/byok_ai.js',
+  './js/byok_ai.js?v=167',
   './js/progression.js?v=86',
   './js/quiz.js?v=99',
   './js/quiz_data.js',
@@ -94,7 +106,7 @@ const STATIC = [
   './js/notificacoes.js?v=166',
   './js/tour.js',
   './js/storie.js',
-  './js/storie.js?v=166',
+  './js/storie.js?v=167',
   './js/ia-import.js',
   './js/ia-import.js?v=91',
   // WASM Config
