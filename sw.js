@@ -1,12 +1,12 @@
 // ============================================================
-// sw.js — Service Worker  |  Cache v158  |  Offline-first PWA
+// sw.js — Service Worker  |  Cache v165  |  Offline-first PWA
 // Estratégia:
 //   • Static assets  → cache-first  (JS, CSS, HTML, ícones)
 //   • /data/*.json   → network-first com fallback de cache
 //   • Google Fonts   → stale-while-revalidate (cache após 1ª carga)
 // ============================================================
 
-const CACHE = 'italiano-v158';
+const CACHE = 'italiano-v165';
  
 // Todos os arquivos necessários para rodar 100% offline
 const STATIC = [
@@ -14,7 +14,9 @@ const STATIC = [
   './favicon.ico',
   './index.html',
   './css/italia.css',
-  './css/italia.css?v=97',
+  './css/italia.css?v=165',
+  './css/habit_engine.css',
+  './css/habit_engine.css?v=164',
   // Dicionários desacoplados i18n
   './data/locales/pt-BR.json',
   './data/locales/it-IT.json',
@@ -44,7 +46,7 @@ const STATIC = [
   './js/core/state.js',
   './js/core/state.js?v=93',
   './js/core/navigation.js',
-  './js/core/navigation.js?v=93',
+  './js/core/navigation.js?v=164',
   './js/core/xp.js',
   './js/core/xp.js?v=93',
   './js/core/stats.js',
@@ -58,23 +60,27 @@ const STATIC = [
   './js/core/templo_modal.js',
   './js/core/templo_modal.js?v=93',
   './js/core/templos.js',
-  './js/core/templos.js?v=93',
+  './js/core/templos.js?v=165',
   './js/core/tts.js',
   './js/core/tts.js?v=93',
   './js/core/backup_reminder.js',
   './js/core/backup_reminder.js?v=97',
   './js/core.js',
-  './js/core.js?v=93',
+  './js/core.js?v=164',
   './js/dialoghi.js?v=99',
   './js/canzoni.js?v=99',
   './js/imitazione.js?v=99',
   './js/ebbinghaus.js',
   './js/ebbinghaus.js?v=158',
-  './js/flashcards.js?v=99',
+  './js/flashcards.js?v=165',
+  './js/production.js',
+  './js/production.js?v=165',
   './js/grammar.js?v=99',
   './js/heatmap.js?v=99',
-  './js/onboarding.js?v=99',
-  './js/profilo.js?v=99',
+  './js/onboarding.js?v=164',
+  './js/habit_engine.js',
+  './js/habit_engine.js?v=164',
+  './js/profilo.js?v=164',
   './js/progression.js?v=86',
   './js/quiz.js?v=99',
   './js/quiz_data.js',

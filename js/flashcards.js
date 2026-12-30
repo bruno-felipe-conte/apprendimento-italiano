@@ -5,9 +5,10 @@
 
 // ── FSRS-4.5 core algorithm ───────────────────────────────────
 const FSRS = {
-  // Default weights from FSRS-4.5 paper (trained on 20M reviews)
+  // Default weights from FSRS-5 paper (trained on 20M+ reviews; w[17..18] = same-day stability)
   w: [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0589,
-      1.9395, 0.11,   0.29,   2.9898,  0.51,   0.34,   1.3436, 0.0762, 2.9898],
+      1.9395, 0.11,   0.29,   2.9898,  0.51,   0.34,   1.3436, 0.0762, 2.9898,
+      0.51655, 0.6621],
 
   // Power forgetting curve constants
   DECAY: -0.5,
@@ -228,6 +229,20 @@ const FSRS = {
     return Math.min(Math.max(res, this.MIN_STABILITY), this.MAX_STABILITY);
   },
 
+  // Stability update for same-day reviews (FSRS-5 short-term memory)
+  sameDayStability(s, rating) {
+    const r = (Number.isInteger(rating) && rating >= 1 && rating <= 4) ? rating : 3;
+    const safeS = (typeof s === 'number' && Number.isFinite(s) && s > 0)
+      ? Math.min(Math.max(s, this.MIN_STABILITY), this.MAX_STABILITY)
+      : this.initStability(r);
+    const w17 = Number.isFinite(this.w[17]) ? this.w[17] : 0.51655;
+    const w18 = Number.isFinite(this.w[18]) ? this.w[18] : 0.6621;
+    const factor = Math.exp(w17 * (r - 3 + w18));
+    const res = safeS * factor;
+    if (!Number.isFinite(res) || res <= 0) return safeS;
+    return Math.min(Math.max(res, this.MIN_STABILITY), this.MAX_STABILITY);
+  },
+
   // ── Review a card, return updated card state ───────────────
   // Feature F7 & F8: Sanitização prévia + monotonicidade temporal contra clock skew
   review(card, rating) {
@@ -250,6 +265,11 @@ const FSRS = {
     if (safeCard.state === 'new') {
       newD = this.initDifficulty(rVal);
       newS = this.initStability(rVal);
+    } else if (lastRev && tDays > 0 && tDays < 1) {
+      // FSRS-5 same-day stability update
+      if (rVal === 1) safeCard.lapses++;
+      newD = this.nextDifficulty(d, rVal);
+      newS = this.sameDayStability(s, rVal);
     } else if (rVal === 1) {
       // Again — forgot
       safeCard.lapses++;
@@ -1686,6 +1706,81 @@ const Flashcards = {
     this.recolherGaveta();
     App.notificar(`🌍 ${total_devidas} carta${total_devidas !== 1 ? 's' : ''} em revisão + ${novasLimitadas.length} novas`, 'alerta');
     this.mostrarCarta();
+  },
+
+  // ── Start session with custom word list (Dia Corrido, Mining, etc.) ──
+  iniciarComPalavrasCustom(palavras, titulo) {
+    if (!Array.isArray(palavras) || palavras.length === 0) return;
+    this.temploAtual       = null;
+    this.praticandoTodas   = false;
+    this.sessaoStats       = { again: 0, hard: 0, good: 0, easy: 0, xp: 0, novas: [] };
+    this.cartasDisponiveis = palavras.slice();
+    this.indiceAtual       = 0;
+    this.virada            = false;
+    if (!this._swipeInitialized) { this._iniciarSwipe(); this._swipeInitialized = true; }
+
+    const vazio   = document.getElementById('flashcard-vazio');
+    const cardEl  = document.getElementById('flashcard');
+    const actions = document.getElementById('card-actions');
+    const resumo  = document.getElementById('flashcard-resumo');
+    if (vazio)   vazio.style.display   = 'none';
+    if (resumo)  resumo.style.display  = 'none';
+    if (cardEl)  cardEl.style.display  = '';
+    if (actions) actions.style.display = 'none';
+
+    if (typeof this.recolherGaveta === 'function') this.recolherGaveta();
+    const origemEl = document.getElementById('fc-compact-origem');
+    if (origemEl && titulo) origemEl.textContent = titulo;
+    if (typeof App !== 'undefined' && typeof App.notificar === 'function' && titulo) {
+      App.notificar(`${titulo} — ${palavras.length} carta${palavras.length !== 1 ? 's' : ''}`, 'alerta');
+    }
+    this.mostrarCarta();
+  },
+
+  // ── Dia Corrido (2 min / até 5 cartas prioritárias) ────────
+  iniciarDiaCorrido() {
+    const p = (typeof App !== 'undefined' && App.estado && App.estado.progresso) || null;
+    if (!p) return;
+    const allCards = [];
+    (p.templos_desbloqueados || [1]).forEach(num => {
+      const data = App.estado.templosData[num];
+      if (data && Array.isArray(data.palavras)) allCards.push(...data.palavras);
+    });
+    if (!allCards.length) return;
+    let chosen;
+    const he = (typeof window !== 'undefined' && window.HabitEngine) || (typeof HabitEngine !== 'undefined' ? HabitEngine : null);
+    if (he && typeof he.classificarFilaAntiAvalanche === 'function') {
+      const q = he.classificarFilaAntiAvalanche(allCards, App.estado.flashcardData, Date.now(), 5);
+      chosen = [...q.filaHoje, ...q.novas].slice(0, 5);
+    } else {
+      chosen = allCards.slice(0, 5);
+    }
+    this.iniciarComPalavrasCustom(chosen, '⚡ Dia Corrido (2 min)');
+  },
+
+  // ── Revisão Pré-Sono (apenas palavras vistas hoje) ─────────
+  iniciarRevisaoPreSono() {
+    const p = (typeof App !== 'undefined' && App.estado && App.estado.progresso) || null;
+    if (!p) return;
+    const now = new Date();
+    const hojeISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const vistasHoje = [];
+    (p.templos_desbloqueados || [1]).forEach(num => {
+      const data = App.estado.templosData[num];
+      if (!data || !Array.isArray(data.palavras)) return;
+      data.palavras.forEach(w => {
+        const sm = App.estado.flashcardData[w.id];
+        if (!sm || !sm.lastReview) return;
+        const d = new Date(sm.lastReview);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        if (iso === hojeISO) vistasHoje.push(w);
+      });
+    });
+    if (!vistasHoje.length) {
+      this.iniciarDiaCorrido();
+      return;
+    }
+    this.iniciarComPalavrasCustom(vistasHoje.slice(0, 8), '🌙 Revisão Pré-Sono');
   },
 
   // ── Practice all cards regardless of schedule ─────────────

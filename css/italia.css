@@ -9902,6 +9902,24 @@ body.dark-mode .quiz-input-resposta {
   border-radius: var(--raio-md, 10px);
 }
 
+body.dark-mode .espelho-banner-card {
+  background: linear-gradient(135deg, rgba(42, 33, 28, 0.92) 0%, rgba(56, 36, 30, 0.92) 100%);
+  border-color: rgba(212, 168, 67, 0.55);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .espelho-banner-tag {
+  color: #E8C06A;
+}
+
+body.dark-mode .espelho-banner-title {
+  color: #FAF3E8;
+}
+
+body.dark-mode .espelho-banner-desc {
+  color: #D8CFC4;
+}
+
 
 
 

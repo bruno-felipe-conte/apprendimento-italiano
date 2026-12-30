@@ -66,6 +66,8 @@ const Profilo = {
       <!-- Stats grid -->
       <div class="profilo-grid">
 
+        ${(typeof HabitEngine !== 'undefined' && typeof HabitEngine.renderCompetenciaCard === 'function') ? HabitEngine.renderCompetenciaCard() : ''}
+
         <!-- General stats -->
         <div class="profilo-card">
           <div class="profilo-card-titulo">${I18n.t('prof_stats_gerais')}</div>
@@ -76,7 +78,7 @@ const Profilo = {
           ${this._row(I18n.t('prof_palavras_dom'), `${totalDominadas}`)}
           ${this._row(I18n.t('prof_palavras_dif'), totalDificeis > 0 ? `<span style="color:#C0392B">⚠️ ${totalDificeis}</span>` : '0')}
           ${this._row(I18n.t('prof_tempo_est'), `${tempoEstimadoMin} min`)}
-          ${this._row(I18n.t('prof_templos_desb'), `${(p.templos_desbloqueados||[]).length} / 50`)}
+          ${this._row(I18n.t('prof_templos_desb'), `${(p.templos_desbloqueados||[]).length} / 51`)}
           ${this._row(I18n.t('prof_acc_quiz'), quizAcuracia)}
         </div>
 

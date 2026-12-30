@@ -33,6 +33,8 @@ const App = {
   initSidebarPin: () => _g('AppNavigation')?.initSidebarPin(),
   toggleSidebarPin: (e) => _g('AppNavigation')?.toggleSidebarPin(e),
   navegar: (s) => _g('AppNavigation')?.navegar(s),
+  toggleExploreHub: () => _g('AppNavigation')?.toggleExploreHub?.(),
+  fecharExploreHub: () => _g('AppNavigation')?.fecharExploreHub?.(),
 
   // ── Experience & Progression (js/core/xp.js) ───────────────
   ganharXP: (q) => _g('AppXP')?.ganharXP(q),
@@ -126,6 +128,10 @@ const App = {
     await this.carregarDados();
     this.atualizarStats();
     this.renderizarTemplos();
+
+    if (typeof HabitEngine !== 'undefined' && typeof HabitEngine.init === 'function') {
+      HabitEngine.init();
+    }
 
     if (typeof Progressao !== 'undefined') Progressao.verificarDesbloqueioTemplos();
     if (typeof Quiz !== 'undefined') Quiz.renderizarSeletor();

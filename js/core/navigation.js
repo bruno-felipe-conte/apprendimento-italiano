@@ -44,10 +44,60 @@ const AppNavigation = {
     this.initSidebarPin();
   },
 
+  // ── Mobile Explore Hub (5-tab thumb-zone navigation) ──────
+  toggleExploreHub() {
+    if (typeof document === 'undefined') return;
+    const sheet = document.getElementById('mobile-explore-sheet');
+    if (!sheet) return;
+    const vaiAbrir = !sheet.classList.contains('aberto');
+    sheet.classList.toggle('aberto', vaiAbrir);
+    sheet.setAttribute('aria-hidden', vaiAbrir ? 'false' : 'true');
+    const trigger = document.querySelector('#bottom-nav button[data-section="explore"]');
+    if (trigger) trigger.setAttribute('aria-expanded', vaiAbrir ? 'true' : 'false');
+  },
+
+  fecharExploreHub() {
+    if (typeof document === 'undefined') return;
+    const sheet = document.getElementById('mobile-explore-sheet');
+    if (!sheet) return;
+    sheet.classList.remove('aberto');
+    sheet.setAttribute('aria-hidden', 'true');
+    const trigger = document.querySelector('#bottom-nav button[data-section="explore"]');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  },
+
   // ── Navigation (Preserves DOM & Filter state across tabs) ──
   navegar(secao) {
-    // 'home' é um alias para 'templi' (seção inicial)
-    if (secao === 'home') secao = 'templi';
+    // Aliases PT/IT/EN → seções canônicas italianas
+    const aliases = {
+      home: 'templi',
+      hoje: 'templi',
+      inicio: 'templi',
+      templos: 'templi',
+      temples: 'templi',
+      perfil: 'profilo',
+      profile: 'profilo',
+      leituras: 'storie',
+      historias: 'storie',
+      stories: 'storie',
+      gramatica: 'grammatica',
+      grammar: 'grammatica',
+      dialogos: 'dialoghi',
+      dialogues: 'dialoghi',
+      musicas: 'canzoni',
+      songs: 'canzoni',
+      pronuncia: 'imitazione',
+      imitacao: 'imitazione',
+      pronunciation: 'imitazione',
+      vocabulario: 'vocabolario',
+      vocab: 'vocabolario',
+      flashcards: 'flashcard'
+    };
+    const key = String(secao || '').trim().toLowerCase();
+    if (aliases[key]) secao = aliases[key];
+
+    // Fecha o hub móvel ao navegar
+    this.fecharExploreHub();
 
     const stateMod = (typeof window !== 'undefined' && window.AppState) || (typeof globalThis !== 'undefined' && globalThis.AppState) || (typeof AppState !== 'undefined' ? AppState : null);
     const estado = stateMod ? stateMod.estado : (typeof App !== 'undefined' && App.estado ? App.estado : null);
@@ -245,6 +295,16 @@ const AppNavigation = {
     }
   }
 };
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      AppNavigation.fecharExploreHub();
+      const starterModal = document.getElementById('starter-session-modal');
+      if (starterModal) starterModal.remove();
+    }
+  });
+}
 
 if (typeof globalThis !== 'undefined') {
   globalThis.AppNavigation = AppNavigation;

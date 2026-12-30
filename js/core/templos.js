@@ -20,6 +20,10 @@ const AppTemplos = {
   renderizarTemplos() {
     if (typeof document === 'undefined') return;
 
+    if (typeof HabitEngine !== 'undefined' && typeof HabitEngine.renderTodayHero === 'function') {
+      HabitEngine.renderTodayHero();
+    }
+
     // Render card continuar
     const contContainer = document.getElementById('continuar-container');
     if (contContainer) {
@@ -74,7 +78,11 @@ const AppTemplos = {
 
       const progPercent = totalPalavras > 0 ? Math.round((dominadas / totalPalavras) * 100) : 0;
       const txtDominadas = typeof I18n !== 'undefined'
-        ? I18n.t('templo_palavras_dom').replace('{dom}', String(dominadas)).replace('{tot}', String(totalPalavras))
+        ? I18n.t('templo_palavras_dom')
+            .replace('{a}', String(dominadas))
+            .replace('{b}', String(totalPalavras))
+            .replace('{dom}', String(dominadas))
+            .replace('{tot}', String(totalPalavras))
         : `${dominadas}/${totalPalavras} parole dominate`;
       const badgeCompleto = concluido
         ? `<span class="nivel-badge">${typeof I18n !== 'undefined' ? I18n.t('templo_completo_badge') : 'Completato'}</span>`

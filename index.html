@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#9B2335">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net https://fonts.googleapis.com https://fonts.gstatic.com https://huggingface.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co; worker-src 'self' blob:;">
   <title>Italiano Autentico</title>
-  <link rel="stylesheet" href="css/italia.css?v=159">
+  <link rel="stylesheet" href="css/italia.css?v=165">
+  <link rel="stylesheet" href="css/habit_engine.css?v=164">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -70,7 +71,7 @@
           <span class="stat-item" id="stat-streak" title="Serie di giorni consecutivi">🔥 0 dias</span>
         </div>
         <div class="stats-secondary-row">
-          <span class="stat-item secondary" id="stat-templi" title="Templi sbloccati">Templi: 1/10</span>
+          <span class="stat-item secondary" id="stat-templi" title="Templi sbloccati">Templi: 1/51</span>
           <span class="stat-item secondary" id="stat-parole" title="Parole apprese">Parole: 0</span>
         </div>
       </div>
@@ -139,6 +140,7 @@
 
     <!-- SECTION: Templi -->
     <section id="sec-templi" class="section active">
+      <div id="today-hero-slot"></div>
       <div id="continuar-container"></div>
       <div id="meta-prazo-container"></div>
 
@@ -615,40 +617,70 @@
         Pular Tudo ✕
       </button>
       <div class="onb-slides">
-        <!-- Slide 1 -->
+        <!-- Slide 1: Perfil / Lente Adaptativa -->
         <div class="onb-slide active">
           <div class="onb-emoji">🇮🇹</div>
-          <h3>Benvenuto!</h3>
-          <p data-i18n="ob_descricao">Este app foi desenhado para te levar do zero ao italiano falado de forma simples, natural e altamente eficaz. Cada sessão dura aproximadamente 10 minutos.</p>
+          <h3>Qual frase descreve melhor você hoje?</h3>
+          <p>Adaptamos a sua tela inicial sem trancar nenhum módulo.</p>
+          <div class="onb-choice-grid">
+            <button type="button" class="onb-choice-btn selecionado" onclick="Onboarding.selecionarLente('iniciante', this)">
+              🌱 Estou começando do zero
+              <small>3 minutinhos por dia, em português, sem pressão e sem siglas.</small>
+            </button>
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarLente('intermediario', this)">
+              🧩 Entendo, mas travo na hora de falar/ler (B1–B2)
+              <small>Foco em conteúdo i+1 e prática ativa de fala/escrita.</small>
+            </button>
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarLente('avancado', this)">
+              🚀 Já tenho base e quero fluência fina (C1–C2)
+              <small>Nuances, revisão FSRS-5, filosofia e imersão em italiano.</small>
+            </button>
+          </div>
+          <button type="button" class="onb-diag-link" onclick="Onboarding.concluir();if(typeof VocabDiagnostic!=='undefined')VocabDiagnostic.iniciar();">🔬 Descobrir meu nível exato (&lt; 3 min)</button>
         </div>
-        <!-- Slide 2 -->
+        <!-- Slide 2: Mínimo Diário (Tiny Habit / B=MAP) -->
         <div class="onb-slide">
-          <div class="onb-emoji">🗺️</div>
-          <h3>Estrutura do App</h3>
-          <ul class="onb-features-list">
-            <li>🏛️ <strong>Templos:</strong> Acompanhe seu progresso em cidades italianas.</li>
-            <li>🃏 <strong>Flashcards:</strong> Memorize palavras com o algoritmo FSRS-4.5.</li>
-            <li>🎯 <strong>Quiz:</strong> Teste conhecimento e ganhe XP com 4 tipos de exercício.</li>
-            <li>📖 <strong><span data-i18n="ob_vocabulario">Vocabulário:</span></strong> Tradução, pronúncia IPA e exemplos.</li>
-            <li>📚 <strong><span data-i18n="ob_gramatica">Gramática:</span></strong> 82 lições do A1 ao C2.</li>
-            <li>📜 <strong>Storie:</strong> Leia textos autênticos com modo imersão.</li>
-            <li>💬 <strong>Dialoghi:</strong> Pratique conversas cotidianas reais.</li>
-            <li>🎵 <strong>Canzoni:</strong> Aprenda com 100 músicas italianas autênticas.</li>
-            <li>🎤 <strong>Imitazione:</strong> Treine pronúncia imitando nativos.</li>
-          </ul>
+          <div class="onb-emoji">🎯</div>
+          <h3>Escolha seu mínimo garantido por dia</h3>
+          <p>Um hábito pequeno todo dia vence qualquer maratona esporádica.</p>
+          <div class="onb-choice-grid">
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarMeta(2, this)">
+              ⚡ 2 minutos (Dia corrido)
+              <small>Perfeito para nunca perder o ritmo em dias cheios.</small>
+            </button>
+            <button type="button" class="onb-choice-btn selecionado" onclick="Onboarding.selecionarMeta(5, this)">
+              🎯 5 minutos (Recomendado)
+              <small>Equilíbrio ideal entre progresso e consistência.</small>
+            </button>
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarMeta(10, this)">
+              🔥 10 minutos (Acelerado)
+              <small>Para avançar mais rápido com revisões e leitura.</small>
+            </button>
+          </div>
         </div>
-        <!-- Slide 3 -->
+        <!-- Slide 3: Plano Se–Então (Implementation Intention) -->
         <div class="onb-slide">
-          <div class="onb-emoji">🚀</div>
-          <h3>Por onde começar?</h3>
-          <p data-i18n="ob_como_comecar">É muito fácil começar sua jornada:</p>
-          <ol class="onb-steps-list" id="onb-steps-list">
-            <li id="onb-li1">Acesse a aba <strong>TEMPLOS</strong></li>
-            <li id="onb-li2">Escolha o <strong>1º Templo (Roma - Le Fondamenta)</strong></li>
-            <li id="onb-li3">Estude usando os <strong>FLASHCARDS</strong></li>
-            <li id="onb-li4">Pratique o que aprendeu respondendo aos <strong>QUIZZES</strong>!</li>
-          </ol>
-          <p style="margin-top:1rem;font-size:0.85rem;opacity:0.85;">💡 Toque em <strong>❓ Ajuda</strong> no topo da tela a qualquer momento para rever o tour interativo do app!</p>
+          <div class="onb-emoji">⏰</div>
+          <h3>Crie seu gatilho Se–Então</h3>
+          <p>Quando você vai encaixar seus minutos diários?</p>
+          <div class="onb-choice-grid">
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarAncora('cafe', '08:00', this)">
+              ☕ Depois do café (08:00)
+              <small>Manhã leve com mente descansada.</small>
+            </button>
+            <button type="button" class="onb-choice-btn" onclick="Onboarding.selecionarAncora('almoco', '12:30', this)">
+              🍝 No almoço / pausa (12:30)
+              <small>Aproveite micro-pausas do dia.</small>
+            </button>
+            <button type="button" class="onb-choice-btn selecionado" onclick="Onboarding.selecionarAncora('noite', '21:30', this)">
+              🌙 Antes de dormir (21:30)
+              <small>Aproveita a consolidação da memória durante o sono.</small>
+            </button>
+          </div>
+          <div class="onb-time-row">
+            <label for="onb-ancora-hora">Horário:</label>
+            <input type="time" id="onb-ancora-hora" value="21:30" onchange="Onboarding.atualizarHoraCustom(this.value)">
+          </div>
         </div>
       </div>
       
@@ -666,25 +698,43 @@
     </div>
   </div>
 
-  <!-- Bottom navigation for mobile -->
-  <nav class="bottom-nav" id="bottom-nav" aria-label="Navegação móvel">
-    <button class="nav-tab-btn ativa" data-section="templi" onclick="App.navegar('templi')" data-i18n="nav_inicio">🏛️<span>Início</span></button>
-    <button class="nav-tab-btn" data-section="dialoghi" onclick="App.navegar('dialoghi')" data-i18n="nav_dialogos">💬<span>Diálogos</span></button>
-    <button class="nav-tab-btn" data-section="canzoni" onclick="App.navegar('canzoni')" data-i18n="nav_canzoni">🎵<span>Músicas</span></button>
-    <button class="nav-tab-btn" data-section="imitazione" onclick="App.navegar('imitazione')" data-i18n="nav_imitacao">🗣️<span>Imitação</span></button>
-    <button class="nav-tab-btn" data-section="flashcard" onclick="App.navegar('flashcard')" data-i18n="nav_flashcard">🃏<span>Flashcard</span></button>
-    <button class="nav-tab-btn" data-section="quiz" onclick="App.navegar('quiz')" data-i18n="nav_quiz">❓<span>Quiz</span></button>
-    <button class="nav-tab-btn" data-section="vocabolario" onclick="App.navegar('vocabolario')" data-i18n="nav_vocab">📖<span>Vocab</span></button>
-    <button class="nav-tab-btn" data-section="grammatica" onclick="App.navegar('grammatica')" data-i18n="nav_gramatica">📚<span>Gramática</span></button>
-    <button class="nav-tab-btn" data-section="storie" onclick="App.navegar('storie')" data-i18n="nav_storie">📜<span>Histórias</span></button>
+  <!-- Bottom navigation for mobile (5 thumb-zone tabs — Apple Liquid Glass) -->
+  <nav class="bottom-nav bottom-nav-5" id="bottom-nav" aria-label="Navegação móvel">
+    <button class="nav-tab-btn ativa" data-section="templi" onclick="App.navegar('templi')" aria-label="Início"><span aria-hidden="true">🏛️</span><span data-i18n="nav_inicio">Início</span></button>
+    <button class="nav-tab-btn" data-section="flashcard" onclick="App.navegar('flashcard')" aria-label="Revisar"><span aria-hidden="true">🃏</span><span>Revisar</span></button>
+    <button class="nav-tab-btn" data-section="imitazione" onclick="App.navegar('imitazione')" aria-label="Praticar"><span aria-hidden="true">🗣️</span><span>Praticar</span></button>
+    <button class="nav-tab-btn" data-section="explore" onclick="App.toggleExploreHub()" aria-label="Explorar módulos" aria-controls="mobile-explore-sheet" aria-expanded="false"><span aria-hidden="true">🧭</span><span>Explorar</span></button>
+    <button class="nav-tab-btn" data-section="profilo" onclick="App.navegar('profilo')" aria-label="Perfil"><span aria-hidden="true">👤</span><span>Perfil</span></button>
   </nav>
+
+  <!-- Hub Explorar Mobile (todos os 9 módulos italianos) -->
+  <div id="mobile-explore-sheet" class="mobile-explore-sheet" role="dialog" aria-modal="true" aria-label="Explorar módulos" aria-hidden="true" onclick="if(event.target===this)App.fecharExploreHub()">
+    <div class="explore-sheet-panel">
+      <div class="explore-sheet-header">
+        <h3>Explorar Módulos</h3>
+        <button type="button" class="explore-sheet-close" onclick="App.fecharExploreHub()" aria-label="Fechar menu Explorar">×</button>
+      </div>
+      <div class="explore-sheet-grid">
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('templi')"><span class="esi-ico">🏛️</span><span class="esi-lbl">Templos</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('grammatica')"><span class="esi-ico">📚</span><span class="esi-lbl">Gramática</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('storie')"><span class="esi-ico">📜</span><span class="esi-lbl">Histórias</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('dialoghi')"><span class="esi-ico">💬</span><span class="esi-lbl">Diálogos</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('canzoni')"><span class="esi-ico">🎵</span><span class="esi-lbl">Músicas</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('flashcard')"><span class="esi-ico">🃏</span><span class="esi-lbl">Flashcards</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('quiz')"><span class="esi-ico">❓</span><span class="esi-lbl">Quiz</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('vocabolario')"><span class="esi-ico">📖</span><span class="esi-lbl">Vocabulário</span></button>
+        <button type="button" class="explore-sheet-item" onclick="App.navegar('imitazione')"><span class="esi-ico">🗣️</span><span class="esi-lbl">Imitação</span></button>
+      </div>
+    </div>
+  </div>
 
 
   <!-- Scripts (load order matters) -->
   <script src="js/notificacoes.js?v=156"></script>
   <script src="js/audio.js?v=156"></script>
   <script src="js/conquistas.js?v=156"></script>
-  <script src="js/onboarding.js?v=156"></script>
+  <script src="js/onboarding.js?v=164"></script>
+  <script src="js/habit_engine.js?v=164"></script>
   <script src="js/i18n.js?v=156"></script>
   <script src="js/audio_cache.js?v=156"></script>
   <script type="module" src="js/voice_engine.js?v=156"></script>
@@ -698,26 +748,26 @@
   <script src="js/core/state.js?v=159"></script>
   <script src="js/core/text_normalizer.js?v=1"></script>
   <script src="js/core/frequency.js?v=1"></script>
-  <script src="js/core/navigation.js?v=160"></script>
+  <script src="js/core/navigation.js?v=164"></script>
   <script src="js/core/xp.js?v=156"></script>
   <script src="js/core/stats.js?v=156"></script>
   <script src="js/core/meta.js?v=156"></script>
   <script src="js/core/favorites.js?v=156"></script>
   <script src="js/core/templo_data.js?v=156"></script>
   <script src="js/core/templo_modal.js?v=156"></script>
-  <script src="js/core/templos.js?v=156"></script>
+  <script src="js/core/templos.js?v=165"></script>
   <script src="js/core/tts.js?v=156"></script>
   <script src="js/core/backup_reminder.js?v=156"></script>
-  <script src="js/core.js?v=160"></script>
+  <script src="js/core.js?v=164"></script>
   <script type="module" src="js/progression.js?v=156"></script>
   <script src="js/ebbinghaus.js?v=161"></script>
-  <script src="js/flashcards.js?v=161"></script>
-  <script src="js/production.js?v=163"></script>
+  <script src="js/flashcards.js?v=165"></script>
+  <script type="module" src="js/production.js?v=165"></script>
   <script src="js/quiz.js?v=159"></script>
   <script src="js/vocab.js?v=157"></script>
   <script src="js/heatmap.js?v=156"></script>
   <script src="js/grammar.js?v=159"></script>
-  <script src="js/profilo.js?v=156"></script>
+  <script src="js/profilo.js?v=164"></script>
   <script src="js/dialoghi.js?v=157"></script>
   <script src="js/diagnostico.js?v=163"></script>
   <script src="js/coverage_meter.js?v=163"></script>

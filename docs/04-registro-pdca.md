@@ -1,0 +1,29 @@
+# 04 — Registro PDCA — Italiano Autêntico v2
+
+## Ciclo `/auto-process` — Sincronização com `english-autentico` (`15c2d91`)
+
+- **Início:** `2026-12-30 09:00 (-03:00)`
+- **Modo:** `/auto-process recomendadas` (`Q1:a, Q2:a, Q3:a, Q4:a, Q5:b`)
+- **Base de partida:** `main` em `b2ec7e6` (Apple Liquid Glass redesign, 0 tags)
+- **Referência:** `/mnt/c/Users/bruno/Documents/english-autentico` em `15c2d91` (`v4-e2`)
+- **Etapa inicial:** `it-v2-e1` (Fundação PDCA, Mobile-First 5 abas, `HabitEngine`, Primeiros Passos & FSRS-5)
+- **Portões ativos:** zero `git push`, zero deploy em `gh-pages`, zero comandos destrutivos.
+
+### Fechamento Etapa `it-v2-e1` (`/check` + `/act` → tag `it-v2-e1-fechada`)
+
+| Item | Status | Evidência |
+|---|---|---|
+| Sintaxe JS (`node --check js/**/*.js`) & Scan | ✅ | `ALL IT JS SYNTAX OK`, `SECURITY SCAN CLEAN` |
+| Suíte `npm test` (Vitest) | ✅ | `32/32` arquivos, `517/517` testes aprovados (após fixes: `it_v2_e1_habit_fsrs.test.js` `6/6` + `production_validator.test.ts` `27/27`) |
+| TypeScript (`npm run typecheck`) | ✅ | `0` erros |
+| `npm run fsrs:validate` | ✅ | `3/3` aprovados (`0` falhas) |
+| QA ao vivo (`http://localhost:8093/?cb=165`, Desktop `1280×800` e Mobile `390×844`, claro e escuro) | ✅ | Onboarding 3 passos (`B=MAP` + `Se–Então`), Primeiros Passos (`ciao/acqua/grazie` → `Dia 1 concluído!`, `0` jargões), `⚡ Dia Corrido (2 min)` (`1/5`, `ciao`), Perfil Competência Real (`1 / 51`), `#bottom-nav` 5 abas sem overlap (`6px` folga), `#mobile-explore-sheet` 9 módulos, `Tempio 1: 0/113 palavras dominadas`, `#espelho-home-banner` legível no dark mode, `0` console errors, `0` HTTP `>= 400`, `0` overflow horizontal |
+| Service Worker | ✅ | `sw.js` `italiano-v165` (preserva `it-voice-*` e CSP `'wasm-unsafe-eval'`) |
+
+**5 Porquês (4 achados detectados e corrigidos no QA ao vivo de `it-v2-e1`):**
+1. **`iniciarComPalavrasCustom is not a function`:** o `js/flashcards.js` italiano não possuía esse helper do app inglês. Adicionado antes de `iniciarDiaCorrido()` e revalidado (`1/5`, `ciao`).
+2. **`SyntaxError: Unexpected token 'export'` em `js/production.js`:** `index.html` carregava `js/production.js` sem `type="module"`. Alterado para `<script type="module" src="js/production.js?v=165">` preservando imports ESM do Vitest.
+3. **`{a}/{b} palavras dominadas` literal em `Tempio 1`:** `js/core/templos.js` substituía `{dom}`/`{tot}`, mas `data/locales/pt-BR.json` usa `{a}`/`{b}`. Corrigido para substituir `{a}` e `{b}` (mantendo `{dom}`/`{tot}` como fallback).
+4. **Contraste de `#espelho-home-banner` no modo escuro:** faltava regra `body.dark-mode .espelho-banner-card` em `css/italia.css`. Adicionado gradiente escuro translúcido com tipografia clara.
+
+**Rollback:** `git revert --no-commit it-v2-e1-fechada~1..it-v2-e1-fechada` + bump de `CACHE` em `sw.js`.
